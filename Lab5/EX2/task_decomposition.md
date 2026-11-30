@@ -12,3 +12,12 @@
 - [ ] Install Mongoose 8.
 - [ ] Configure environment variables.
 - [ ] Verify backend runs successfully.
+# Task 3 — Firebase Modular Authentication
+
+- Use Firebase v10 or higher.
+- Use Firebase Modular SDK.
+- Configure Firebase through environment variables.
+- Implement Google Sign-In using signInWithPopup.
+- Track the current authenticated user.
+- Allow users to sign out.
+- Do not expose private credentials.
