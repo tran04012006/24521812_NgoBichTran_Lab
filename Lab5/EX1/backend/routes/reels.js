@@ -83,4 +83,17 @@ router.delete("/:id", async (req, res) => {
     });
 });
 
+// ==========================================
+// ENDORSE REEL
+// ==========================================
+
+router.patch("/:id/endorse", async (req, res) => {
+    const { id } = req.params;
+
+    res.status(501).json({
+        message: "Endorsement operation not implemented",
+        reelId: id
+    });
+});
+
 module.exports = router;
