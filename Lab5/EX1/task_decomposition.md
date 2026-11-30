@@ -41,3 +41,28 @@ Task 5: Implement Atomic Endorsement API
     ├── 400: Invalid reel ID
     ├── 404: Reel not found
     └── 500: Internal server error
+Task 6: Verify Mandatory Requirements
+│
+├── 6.1. Verify Dependencies
+│   ├── Express 5
+│   ├── Mongoose 8
+│   └── React 19
+│
+├── 6.2. Verify Backend Startup
+│   ├── MongoDB connection
+│   └── Express server
+│
+├── 6.3. Verify Endorsement API
+│   ├── Create a test reel
+│   ├── Verify default endorsements
+│   ├── Verify single increment
+│   ├── Verify invalid ID
+│   └── Verify missing reel
+│
+├── 6.4. Verify Concurrency
+│   ├── Send 100 concurrent requests
+│   ├── Retrieve final endorsement count
+│   └── Compare actual and expected results
+│
+└── 6.5. Verify Git History
+    └── Confirm more than 10 commits
