@@ -1,0 +1,164 @@
+
+/* ==========================================
+   GLOBAL STYLES
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #0d1117;
+    color: #ffffff;
+}
+
+button {
+    font: inherit;
+}
+
+
+/* ==========================================
+   APP LAYOUT
+========================================== */
+
+.app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    flex-shrink: 0;
+    padding: 16px;
+    text-align: center;
+    background-color: #161b22;
+    border-bottom: 1px solid #30363d;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 22px;
+    color: #38bdf8;
+}
+
+
+/* ==========================================
+   REELS FEED
+========================================== */
+
+.reels-feed {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+}
+
+
+/* ==========================================
+   REEL CARD
+========================================== */
+
+.reel-card {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: #161b22;
+    border-bottom: 1px solid #30363d;
+
+    scroll-snap-align: start;
+}
+
+
+/* ==========================================
+   VIDEO
+========================================== */
+
+.reel-video {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+
+    object-fit: contain;
+
+    background-color: #000000;
+}
+
+
+/* ==========================================
+   REEL CONTENT
+========================================== */
+
+.reel-content {
+    flex-shrink: 0;
+    padding: 16px;
+}
+
+.reel-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.reel-description {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #a1a1aa;
+}
+
+
+/* ==========================================
+   ENDORSEMENTS
+========================================== */
+
+.endorsement-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.endorse-button {
+    padding: 10px 16px;
+
+    background-color: #38bdf8;
+    color: #0d1117;
+
+    border: none;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.endorse-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.endorsement-count {
+    font-size: 14px;
+    color: #d1d5db;
+}
+
+
+/* ==========================================
+   STATUS MESSAGES
+========================================== */
+
+.status-message {
+    padding: 24px;
+    text-align: center;
+    color: #a1a1aa;
+}
+
+.status-message.error {
+    color: #f87171;
+}
