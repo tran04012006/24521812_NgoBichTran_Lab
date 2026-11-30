@@ -96,4 +96,20 @@ router.patch("/:id/endorse", async (req, res) => {
     });
 });
 
+router.patch("/:id/endorse", async (req, res) => {
+    const reel = await Reel.findByIdAndUpdate(
+        req.params.id,
+        {
+            $inc: {
+                endorsements: 1
+            }
+        },
+        {
+            new: true
+        }
+    );
+
+    res.status(200).json(reel);
+});
+
 module.exports = router;
