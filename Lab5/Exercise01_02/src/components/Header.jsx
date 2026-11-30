@@ -1,3 +1,6 @@
+
+import ThemeToggle from "./ThemeToggle.jsx";
+
 export default function Header() {
   return (
     <header className="app-header">
@@ -6,12 +9,14 @@ export default function Header() {
           UIT // S3T
         </span>
 
-        <h1>Evidence Portal</h1>
+        <h1 style={{ overflowWrap: "anywhere" }}>
+          #JusticeForHimassTanVuu
+        </h1>
 
-        <p>Lab 5 — React State Management</p>
+        <p>Technical Evidence Archive</p>
       </div>
 
-      <span className="lab-label">LAB 05</span>
+      <ThemeToggle />
     </header>
   );
 }

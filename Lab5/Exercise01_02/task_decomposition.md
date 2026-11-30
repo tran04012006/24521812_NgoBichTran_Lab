@@ -185,3 +185,104 @@ Task 6
     ├── Verify pagination functionality
     ├── Verify production build
     └── Commit changes
+Task 7
+├── 7.1. Verify Exercise 0.1
+│   ├── Verify pure appReducer
+│   ├── Verify state immutability
+│   ├── Verify AppStateContext
+│   ├── Verify AppDispatchContext
+│   ├── Verify AppProvider
+│   ├── Verify theme synchronization
+│   └── Verify active tab management
+│
+├── 7.2. Verify Exercise 0.2
+│   ├── Verify array initialization
+│   ├── Verify derived pagination values
+│   ├── Verify zero-effect pagination
+│   ├── Verify stable React keys
+│   ├── Verify pagination boundaries
+│   ├── Verify CSS Container Queries
+│   ├── Verify dynamic viewport height
+│   └── Verify 44x44px touch targets
+│
+├── 7.3. Final cleanup
+│   ├── Remove unused Vite assets
+│   ├── Remove unused imports
+│   ├── Check browser console
+│   └── Review project structure
+│
+├── 7.4. Finalize documentation
+│   ├── Update README.md
+│   ├── Document completed requirements
+│   ├── Document installation instructions
+│   └── Document verification procedures
+│
+└── 7.5. Final verification and submission
+    ├── Verify React 19
+    ├── Run ESLint
+    ├── Run production build
+    ├── Preview production application
+    ├── Create final Git commit
+    ├── Verify more than 10 commits
+    └── Push project to GitHub
+└── EXERCISE 1.1: Vertical Reels
+    Task 3: Verify Sprint 1
+│
+├── 3.1. Verify React 19
+│
+├── 3.2. Verify dashboard functionality
+│   ├── Light and dark themes
+│   ├── Evidence pagination
+│   └── Responsive container queries
+│
+├── 3.3. Verify rendering optimization
+│   ├── Install React Developer Tools
+│   ├── Enable render-reason recording
+│   ├── Record page changes
+│   ├── Inspect EvidenceGrid renders
+│   └── Confirm ThemeToggle does not render
+│
+└── 3.4. Verify production build and Git history
+    ├── Task 4: Fix Existing Frontend
+    │   ├── Create missing main.jsx
+    │   ├── Correct ReelCard import path
+    │   └── Import existing stylesheets
+    │
+    ├── Task 5: Viewport Layout
+    │   ├── Ensure 100dvh viewport
+    │   ├── Preserve mandatory vertical scroll snapping
+    │   └── Change video object-fit to cover
+    │
+    ├── Task 6: Auto-Play Lifecycle
+    │   ├── Add containerRef
+    │   ├── Add videoRef
+    │   ├── Implement IntersectionObserver
+    │   ├── Set threshold to 0.75
+    │   ├── Play visible video
+    │   ├── Pause offscreen video
+    │   └── Clean up observer on unmount
+    │
+    ├── Task 7: Zero-Dependency UI
+    │   ├── Implement native CSS marquee
+    │   ├── Use CSS @keyframes
+    │   ├── Preserve semantic buttons
+    │   └── Verify keyboard accessibility
+    │
+    └── Task 8: Final Verification
+        ├── Verify React 19
+        ├── Verify production build
+        ├── Verify vertical scrolling
+        ├── Verify rapid-scroll auto-pause
+        ├── Verify native marquee
+        └── Verify Git history
+
+## Implementation Constraints
+
+- Do not rebuild AppProvider.jsx.
+- Do not introduce unnecessary contexts.
+- Preserve existing zero-effect pagination.
+- Preserve existing responsive container queries.
+- Do not create a new React project.
+- Do not add React Ticker or Material UI.
+- Do not modify the Exercise 1.2 backend.
+- Do not implement Sprint 2 features.

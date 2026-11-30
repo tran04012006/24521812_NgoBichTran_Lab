@@ -1,74 +1,52 @@
+
 import Header from "./components/Header.jsx";
+import EvidenceGrid from "./components/EvidenceGrid.jsx";
 
-import ThemeToggle from "./components/ThemeToggle.jsx";
-
-import TabNavigation from "./components/TabNavigation.jsx";
-
-import StatePreview from "./components/StatePreview.jsx";
-
-import StateValue from "./components/StateValue.jsx";
-
-import TabContent from "./components/TabContent.jsx";
+import { clips } from "./data/clips.js";
 
 import "./App.css";
 
 function App() {
   return (
     <div className="app">
+
       <Header />
 
       <main className="app-content">
-        <section className="welcome-card">
+
+        <section
+          className="welcome-card"
+          aria-labelledby="dashboard-title"
+        >
+
           <span className="section-label">
-            EXERCISE 0.1
+            LAB 5 — SPRINT 1
           </span>
 
-          <h2>Pure useReducer & Split Context</h2>
+          <h2 id="dashboard-title">
+            Evidence Dashboard
+          </h2>
 
           <p>
-            Centralized state management using a pure
-            reducer, separate state and dispatch
-            contexts, and synchronized application
-            themes.
+            Technical evidence archive for Himass
+            and TanVuu.
           </p>
 
-          <div className="exercise-grid">
-            <article className="exercise-card">
-              <span>APPLICATION STATE</span>
+          <p>
+            Demonstration records — not verified
+            match evidence.
+          </p>
 
-              <h3>Theme</h3>
+          <EvidenceGrid clips={clips} />
 
-              <p>
-                Current theme:{" "}
-                <StateValue name="theme" />
-              </p>
-
-              <ThemeToggle />
-            </article>
-
-            <article className="exercise-card">
-              <span>APPLICATION STATE</span>
-
-              <h3>Active Tab</h3>
-
-              <p>
-                Current tab:{" "}
-                <StateValue name="activeTab" />
-              </p>
-
-              <TabNavigation />
-            </article>
-          </div>
-
-          <TabContent />
-
-          <StatePreview />
         </section>
+
       </main>
 
       <footer className="app-footer">
         Smart Software System Team — UIT
       </footer>
+
     </div>
   );
 }
