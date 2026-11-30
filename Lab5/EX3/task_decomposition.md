@@ -17,3 +17,14 @@
 - [ ] Register the tool using React useEffect.
 - [ ] Unregister the tool on component unmount.
 - [ ] Verify both approval and rejection flows.
+
+# Sprint 3 - Task 3: Agent Discoverability
+- [ ] Create public/llms.txt.
+- [ ] Describe the application.
+- [ ] Document searchEvidenceClips.
+- [ ] Document sendSupportMessage.
+- [ ] Specify tool input schemas.
+- [ ] Specify rate-limit policies.
+- [ ] Document authentication requirements.
+- [ ] Document human-in-the-loop security policies.
+- [ ] Verify that /llms.txt is publicly accessible.
