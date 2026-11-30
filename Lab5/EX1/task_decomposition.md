@@ -25,3 +25,19 @@ Task 4: Correct Reel Schema
 │
 └── 4.3. Database compatibility
     └── Migrate existing likes data if necessary
+Task 5: Implement Atomic Endorsement API
+│
+├── 5.1. Implement endorsement endpoint
+│   ├── Define PATCH /:id/endorse
+│   └── Extract reel ID from request
+│
+├── 5.2. Implement atomic update
+│   ├── Use findByIdAndUpdate()
+│   ├── Apply $inc: { endorsements: 1 }
+│   └── Return updated document
+│
+└── 5.3. Handle API responses
+    ├── 200: Endorsement successful
+    ├── 400: Invalid reel ID
+    ├── 404: Reel not found
+    └── 500: Internal server error
