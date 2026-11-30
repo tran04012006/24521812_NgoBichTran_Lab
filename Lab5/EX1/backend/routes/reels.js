@@ -84,17 +84,8 @@ router.delete("/:id", async (req, res) => {
 });
 
 // ==========================================
-// ENDORSE REEL
+// ATOMIC ENDORSEMENT
 // ==========================================
-
-router.patch("/:id/endorse", async (req, res) => {
-    const { id } = req.params;
-
-    res.status(501).json({
-        message: "Endorsement operation not implemented",
-        reelId: id
-    });
-});
 
 router.patch("/:id/endorse", async (req, res) => {
     const reel = await Reel.findByIdAndUpdate(
@@ -108,6 +99,12 @@ router.patch("/:id/endorse", async (req, res) => {
             new: true
         }
     );
+
+    if (!reel) {
+        return res.status(404).json({
+            error: "Reel not found"
+        });
+    }
 
     res.status(200).json(reel);
 });
