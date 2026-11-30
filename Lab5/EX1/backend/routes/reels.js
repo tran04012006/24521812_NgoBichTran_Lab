@@ -87,26 +87,32 @@ router.delete("/:id", async (req, res) => {
 // ATOMIC ENDORSEMENT
 // ==========================================
 
-router.patch("/:id/endorse", async (req, res) => {
-    const reel = await Reel.findByIdAndUpdate(
-        req.params.id,
-        {
-            $inc: {
-                endorsements: 1
+router.patch("/:id/endorse", async (req, res, next) => {
+    try {
+        const updated = await Reel.findByIdAndUpdate(
+            req.params.id,
+            {
+                $inc: {
+                    endorsements: 1
+                }
+            },
+            {
+                new: true,
+                runValidators: true
             }
-        },
-        {
-            new: true
+        );
+
+        if (!updated) {
+            return res.status(404).json({
+                error: "Reel not found"
+            });
         }
-    );
 
-    if (!reel) {
-        return res.status(404).json({
-            error: "Reel not found"
-        });
+        res.json(updated);
+
+    } catch (err) {
+        next(err);
     }
-
-    res.status(200).json(reel);
 });
 
 module.exports = router;
