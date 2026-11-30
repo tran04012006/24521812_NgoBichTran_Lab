@@ -68,3 +68,22 @@ Task 6: Verify Mandatory Requirements
     └── Confirm more than 10 commits
 ├── Task 7: Finalize Backend Compatibility
 │   └── Match required atomic update options
+Task 8: Viewport Layout
+│
+├── 8.1. Configure viewport
+│   ├── Preserve 100dvh
+│   └── Prevent outer page scrolling
+│
+├── 8.2. Configure vertical feed
+│   ├── Enable vertical scrolling
+│   ├── Preserve scroll-snap-type: y mandatory
+│   └── Ensure each ReelCard occupies one feed viewport
+│
+├── 8.3. Correct video sizing
+│   ├── Apply object-fit: cover
+│   └── Prevent video overflow
+│
+└── 8.4. Verification
+    ├── Verify viewport height
+    ├── Verify vertical scroll snapping
+    └── Verify responsive video sizing
