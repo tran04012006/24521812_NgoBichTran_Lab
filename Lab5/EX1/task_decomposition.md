@@ -87,3 +87,23 @@ Task 8: Viewport Layout
     ├── Verify viewport height
     ├── Verify vertical scroll snapping
     └── Verify responsive video sizing
+Task 9 — Auto-Play Lifecycle 
+Task 10: Zero-Dependency UI
+│
+├── 10.1. Native CSS Marquee
+│   ├── Add marquee container
+│   ├── Display scrolling announcement
+│   ├── Implement CSS @keyframes
+│   └── Support reduced-motion preferences
+│
+├── 10.2. Semantic Accessible Buttons
+│   ├── Preserve native HTML button
+│   ├── Define accessible name
+│   ├── Configure minimum touch target
+│   └── Implement keyboard focus indicator
+│
+└── 10.3. Verification
+    ├── Verify marquee animation
+    ├── Verify keyboard accessibility
+    ├── Verify zero additional dependencies
+    └── Verify production build
