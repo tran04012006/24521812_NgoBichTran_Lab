@@ -11,6 +11,10 @@ import {
   googleProvider
 } from "./config/firebase";
 
+import {
+  useRealtimeRoom
+} from "./hooks/useRealtimeRoom";
+
 function App() {
   const [user, setUser] = useState(null);
 
@@ -18,7 +22,11 @@ function App() {
 
   const [error, setError] = useState("");
 
-  // Listen for authentication changes
+  const [roomId, setRoomId] = useState("1");
+
+  const [messages, setMessages] = useState([]);
+
+  // Firebase authentication listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
       auth,
@@ -28,9 +36,19 @@ function App() {
       }
     );
 
-    // Cleanup authentication listener
     return unsubscribe;
   }, []);
+
+  // Connect only when authenticated
+  useRealtimeRoom(
+    user ? roomId : null,
+    (message) => {
+      setMessages((previousMessages) => [
+        ...previousMessages,
+        message
+      ]);
+    }
+  );
 
   // Google Sign-In
   const handleLogin = async () => {
@@ -52,12 +70,20 @@ function App() {
       setError("");
 
       await signOut(auth);
+
+      setMessages([]);
     } catch (error) {
       setError(error.message);
     }
   };
 
-  // Wait for Firebase authentication
+  // Switch chat rooms
+  const handleRoomChange = (event) => {
+    setMessages([]);
+
+    setRoomId(event.target.value);
+  };
+
   if (loading) {
     return <p>Loading authentication...</p>;
   }
@@ -66,7 +92,7 @@ function App() {
     <main>
       <h1>Lab 5 — Sprint 2</h1>
 
-      <h2>Firebase Modular Authentication</h2>
+      <h2>Real-time Messaging</h2>
 
       {error && (
         <p style={{ color: "red" }}>
@@ -75,17 +101,56 @@ function App() {
       )}
 
       {user ? (
-        <section>
-          <h3>Welcome, {user.displayName}</h3>
+        <>
+          <section>
+            <h3>Welcome, {user.displayName}</h3>
 
-          <p>Email: {user.email}</p>
+            <p>Email: {user.email}</p>
 
-          <p>UID: {user.uid}</p>
+            <p>UID: {user.uid}</p>
 
-          <button onClick={handleLogout}>
-            Sign out
-          </button>
-        </section>
+            <button onClick={handleLogout}>
+              Sign out
+            </button>
+          </section>
+
+          <hr />
+
+          <section>
+            <label htmlFor="room">
+              Select room:{" "}
+            </label>
+
+            <select
+              id="room"
+              value={roomId}
+              onChange={handleRoomChange}
+            >
+              <option value="1">Room 1</option>
+              <option value="2">Room 2</option>
+              <option value="3">Room 3</option>
+            </select>
+
+            <h3>Current Room: {roomId}</h3>
+
+            <h4>Messages</h4>
+
+            {messages.length === 0 ? (
+              <p>No messages yet.</p>
+            ) : (
+              <ul>
+                {messages.map((message) => (
+                  <li key={message._id}>
+                    <strong>
+                      {message.senderName}:
+                    </strong>{" "}
+                    {message.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       ) : (
         <button onClick={handleLogin}>
           Sign in with Google

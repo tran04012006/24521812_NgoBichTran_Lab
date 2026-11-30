@@ -28,3 +28,14 @@
 - Use import.meta.env on the frontend.
 - Use process.env on the backend.
 - Keep PUSHER_SECRET on the backend only.
+
+# Task 5 — WebSocket Lifecycle and Leak Prevention
+- Use React 19.
+- Use the existing pusher-js dependency.
+- Load Pusher configuration from environment variables.
+- Subscribe to room-${roomId}.
+- Listen for chat-message events.
+- Use roomId as the effect dependency.
+- Remove event listeners during cleanup.
+- Unsubscribe from the previous room.
+- Disconnect the previous Pusher client.
