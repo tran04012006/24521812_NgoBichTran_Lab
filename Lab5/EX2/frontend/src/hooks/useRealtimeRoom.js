@@ -1,49 +1,61 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import Pusher from "pusher-js";
+import { apiRequest } from "../services/api.js";
 
-export function useRealtimeRoom(roomId, onMessage) {
-  const onMessageRef = useRef(onMessage);
+const key = import.meta.env.VITE_PUSHER_KEY?.trim();
+const cluster = import.meta.env.VITE_PUSHER_CLUSTER?.trim();
 
-  // Keep the latest message callback
+export const realtimeConfigured = Boolean(key && cluster);
+
+export function useRealtimeRoom(roomId, { onMessage, onSubscribed, onError }) {
+  const receiveMessage = useEffectEvent(onMessage);
+  const subscribed = useEffectEvent(onSubscribed);
+  const reportError = useEffectEvent(onError);
+
   useEffect(() => {
-    onMessageRef.current = onMessage;
-  }, [onMessage]);
+    if (!roomId || !realtimeConfigured) return;
 
-  // Manage WebSocket lifecycle
-  useEffect(() => {
-    if (!roomId) {
-      return;
-    }
+    const controller = new AbortController();
+    const channelName = `private-room-${roomId}`;
 
-    const client = new Pusher(
-      import.meta.env.VITE_PUSHER_KEY,
-      {
-        cluster: import.meta.env.VITE_PUSHER_CLUSTER,
-        forceTLS: true
-      }
-    );
-
-    const channelName = `room-${roomId}`;
-
-    const channel = client.subscribe(channelName);
-
-    channel.bind("chat-message", (message) => {
-      onMessageRef.current(message);
+    const client = new Pusher(key, {
+      cluster,
+      forceTLS: true,
+      channelAuthorization: {
+        customHandler({ socketId, channelName }, callback) {
+          apiRequest("/messages/authorize", {
+            method: "POST",
+            body: JSON.stringify({ socketId, channelName }),
+            signal: controller.signal,
+          }).then(
+            (data) => callback(null, data),
+            (error) => callback(error, null),
+          );
+        },
+      },
     });
 
-    console.log(`[Pusher] Subscribed to ${channelName}`);
+    const channel = client.subscribe(channelName);
+    const handleMessage = (message) => receiveMessage(message);
+    const handleSubscribed = () => subscribed(controller.signal);
+    const handleSubscriptionError = ({ status } = {}) => {
+      reportError(`Live chat subscription failed${status ? ` (HTTP ${status})` : ""}.`);
+    };
+    const handleConnectionError = () => reportError("Live chat connection failed.");
 
-    // Cleanup WebSocket resources
+    channel.bind("chat-message", handleMessage);
+    channel.bind("pusher:subscription_succeeded", handleSubscribed);
+    channel.bind("pusher:subscription_error", handleSubscriptionError);
+    client.connection.bind("error", handleConnectionError);
+
     return () => {
-      channel.unbind_all();
-
+      controller.abort();
+      channel.unbind("chat-message", handleMessage);
+      channel.unbind("pusher:subscription_succeeded", handleSubscribed);
+      channel.unbind("pusher:subscription_error", handleSubscriptionError);
+      client.connection.unbind("error", handleConnectionError);
       client.unsubscribe(channelName);
-
       client.disconnect();
-
-      console.log(
-        `[Pusher] Disconnected from ${channelName}`
-      );
     };
   }, [roomId]);
 }
