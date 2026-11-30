@@ -28,3 +28,5 @@
 - [ ] Document authentication requirements.
 - [ ] Document human-in-the-loop security policies.
 - [ ] Verify that /llms.txt is publicly accessible.
+
+# Sprint 3 - Task 4: React 19 Refactoring
