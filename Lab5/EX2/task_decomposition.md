@@ -39,3 +39,56 @@
 - Remove event listeners during cleanup.
 - Unsubscribe from the previous room.
 - Disconnect the previous Pusher client.
+
+## Task 6 — Real-time Messaging Frontend
+
+- Implement message input and send button.
+- Send Firebase ID token with API requests.
+- Receive messages through useRealtimeRoom.
+- Render messages using stable document IDs.
+
+## Task 7 — MongoDB Schema Normalization
+
+- Connect MongoDB.
+- Implement Message schema.
+- Validate required message fields.
+- Enable timestamps.
+
+## Task 8 — Firebase Token Verification
+
+- Configure Firebase Admin SDK.
+- Implement verifyToken middleware.
+- Return HTTP 401 for invalid tokens.
+- Obtain sender identity from verified token.
+
+## Task 9 — MongoDB Change Streams
+
+- Implement message API.
+- Watch MongoDB insert operations.
+- Broadcast new messages through Pusher.
+- Avoid duplicate broadcasts.
+
+## Task 10 — Atomic Petition Counter
+
+- Implement Reel schema.
+- Implement PATCH /api/v2/reels/:id/endorse.
+- Use MongoDB $inc operator.
+- Test 100 concurrent endorsement requests.
+
+## Task 11 — Reels Integration
+
+- Reuse Sprint 1 video reels.
+- Implement automatic playback and pause.
+- Connect endorsement button to backend.
+- Verify rapid scrolling.
+
+## Task 12 — Final Verification
+
+- Test authentication.
+- Test real-time messaging.
+- Test WebSocket cleanup.
+- Test atomic counter.
+- Test video playback lifecycle.
+- Verify production build.
+- Complete README.md.
+- Ensure more than 10 Git commits.
