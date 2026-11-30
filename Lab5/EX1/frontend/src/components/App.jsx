@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-import ReelCard from "./components/ReelCard.jsx";
+import ReelCard from "./ReelCard.jsx";
 
 const API_URL = "http://localhost:5000/api/v2/reels";
 
