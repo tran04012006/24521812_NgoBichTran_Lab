@@ -69,22 +69,40 @@ function App() {
 
                 <h1>Handcam Reels</h1>
 
-                {/* Native CSS Marquee */}
+                {/* Accessible marquee control */}
 
-                <div className="marquee">
+                <div className="marquee-container">
 
-                    <span className="marquee-text">
-                        #JusticeForHimassTanVuu
-                        — Handcam POV
-                        — Technical Evidence Archive
-                    </span>
+                    <input
+                        type="checkbox"
+                        id="pause-marquee"
+                        className="marquee-pause"
+                    />
+
+                    <label htmlFor="pause-marquee">
+                        Pause announcement
+                    </label>
+
+                    <div className="marquee">
+
+                        <span className="marquee-text">
+                            #JusticeForHimassTanVuu
+                            — Handcam POV
+                            — Technical Evidence Archive
+                        </span>
+
+                    </div>
 
                 </div>
 
             </header>
 
 
-            <main className="reels-feed">
+            <main
+                className="reels-feed"
+                tabIndex={0}
+                aria-label="Vertical reels feed"
+            >
 
                 {loading && (
 

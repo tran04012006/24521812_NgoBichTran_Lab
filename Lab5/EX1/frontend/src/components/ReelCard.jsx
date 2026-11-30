@@ -24,9 +24,8 @@ function ReelCard({ reel }) {
             return;
         }
 
-        // Detect the visibility of the ReelCard.
-
         const observer = new IntersectionObserver(
+
             ([entry]) => {
 
                 const isVisible =
@@ -35,33 +34,24 @@ function ReelCard({ reel }) {
 
                 if (isVisible) {
 
-                    // Play the visible video.
-
-                    video.play().catch(() => {
-                        // Handle browser autoplay restrictions.
-                    });
+                    video.play().catch(() => {});
 
                 } else {
-
-                    // Pause the offscreen video.
 
                     video.pause();
                 }
             },
+
             {
                 root: container.closest(".reels-feed"),
                 threshold: 0.75
             }
         );
 
-        // Start observing the ReelCard.
-
         observer.observe(container);
 
 
-        // ==========================================
-        // 3. CLEANUP
-        // ==========================================
+        // Cleanup
 
         return () => {
 
@@ -74,7 +64,7 @@ function ReelCard({ reel }) {
 
 
     // ==========================================
-    // 4. RENDER
+    // 3. RENDER
     // ==========================================
 
     return (
@@ -88,6 +78,7 @@ function ReelCard({ reel }) {
                 ref={videoRef}
                 className="reel-video"
                 src={reel.videoUrl}
+                aria-label={reel.title}
                 controls
                 muted
                 loop
@@ -110,13 +101,23 @@ function ReelCard({ reel }) {
                     <button
                         type="button"
                         className="endorse-button"
+                        aria-label={`Endorse ${reel.title}`}
                         disabled
                     >
-                        ♥ Endorse
+
+                        <span aria-hidden="true">
+                            ♥
+                        </span>
+
+                        {" "}Endorse
+
                     </button>
 
                     <span className="endorsement-count">
-                        {reel.endorsements ?? 0} endorsements
+
+                        {reel.endorsements ?? 0}
+                        {" "}endorsements
+
                     </span>
 
                 </div>
