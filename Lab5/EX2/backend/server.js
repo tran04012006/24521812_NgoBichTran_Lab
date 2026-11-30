@@ -1,9 +1,8 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 
-// Load environment variables
-dotenv.config();
+import pusher from "./config/pusher.js";
 
 // Initialize Express
 const app = express();
@@ -27,7 +26,8 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "ok",
-    message: "Sprint 2 backend is running"
+    message: "Sprint 2 backend is running",
+    pusherConfigured: Boolean(pusher)
   });
 });
 
@@ -36,4 +36,6 @@ app.listen(PORT, () => {
   console.log(
     `Server running at http://localhost:${PORT}`
   );
+
+  console.log("Pusher configuration loaded");
 });

@@ -21,3 +21,10 @@
 - Track the current authenticated user.
 - Allow users to sign out.
 - Do not expose private credentials.
+# Task 4 — Pusher Configuration
+- Install pusher-js on the frontend.
+- Install pusher on the backend.
+- Remove hardcoded Pusher credentials.
+- Use import.meta.env on the frontend.
+- Use process.env on the backend.
+- Keep PUSHER_SECRET on the backend only.
