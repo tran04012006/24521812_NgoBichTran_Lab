@@ -153,3 +153,31 @@ Retrieve reel data from MongoDB using Express 5 and Mongoose 8.
 ## Scope
 
 Read-only Reel API. No endorsement API, filtering logic, or frontend UI.
+
+# Task 6 - Idempotent Atomic Endorse API
+
+## Objective
+
+Implement endorsements using Express 5, Mongoose 8, and MongoDB transactions.
+
+## Task Decomposition
+
+- [x] Implement `PATCH /api/v2/reels/:id/endorse`.
+- [x] Validate the reel ID and `voterHash`, and handle missing reels.
+- [x] Pair the atomic `$inc` with an `AppealSignature` insert in one transaction.
+- [x] Ensure the unique `(reelId, voterHash)` index is ready before startup.
+- [x] Return HTTP 409 on duplicate-key error `E11000`.
+- [x] Test successful, invalid, missing, duplicate, and concurrent requests.
+- [x] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- A valid endorsement returns HTTP 200 with the reel ID and updated count.
+- Invalid input returns HTTP 400 and a nonexistent reel returns HTTP 404.
+- Repeated endorsements by the same voter on the same reel return HTTP 409.
+- A voter can endorse different reels. Each distinct vote is counted once.
+- If either write fails, neither write is committed.
+
+## Scope
+
+Backend endorsement API only. No frontend endorsement button or authentication.

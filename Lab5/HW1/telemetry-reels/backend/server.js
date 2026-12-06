@@ -1,5 +1,7 @@
 import express from "express";
 import connectDB from "./config/db.js";
+import AppealSignature from "./models/AppealSignature.js";
+import Reel from "./models/Reel.js";
 import reelRoutes from "./routes/reelRoutes.js";
 
 const app = express();
@@ -19,6 +21,7 @@ app.use("/api/v2/reels", reelRoutes);
 const startServer = async () => {
   try {
     await connectDB();
+    await Promise.all([Reel.init(), AppealSignature.init()]);
 
     app.listen(PORT, () => {
       console.log(
