@@ -1,0 +1,70 @@
+[
+  {
+    "_id": "000000000000000000000001",
+    "title": "Himass - Mock Reel 01",
+    "playerTag": "Himass",
+    "tournament": "PUBG Asia Stars 2026",
+    "stage": "Group Stage",
+    "videoUrl": "https://raw.githubusercontent.com/chthomos/video-media-samples/master/big-buck-bunny-1080p-60fps-30sec.mp4",
+    "sourceUrl": "https://github.com/chthomos/video-media-samples",
+    "description": "Demonstration video with simulated telemetry.",
+    "isMock": true,
+    "telemetry": {
+      "fps": 60,
+      "verticalRecoilDeg": 2.4,
+      "syncOffsetMs": 16
+    },
+    "endorseCount": 0
+  },
+  {
+    "_id": "000000000000000000000002",
+    "title": "TanVuu - Mock Reel 02",
+    "playerTag": "TanVuu",
+    "tournament": "PUBG Asia Stars 2026",
+    "stage": "Group Stage",
+    "videoUrl": "https://raw.githubusercontent.com/chthomos/video-media-samples/master/big-buck-bunny-1080p-60fps-30sec.mp4",
+    "sourceUrl": "https://github.com/chthomos/video-media-samples",
+    "description": "Demonstration video with simulated telemetry.",
+    "isMock": true,
+    "telemetry": {
+      "fps": 60,
+      "verticalRecoilDeg": 1.8,
+      "syncOffsetMs": 12
+    },
+    "endorseCount": 0
+  },
+  {
+    "_id": "000000000000000000000003",
+    "title": "Himass - Mock Reel 03",
+    "playerTag": "Himass",
+    "tournament": "PUBG Asia Stars 2026",
+    "stage": "Grand Finals",
+    "videoUrl": "https://raw.githubusercontent.com/chthomos/video-media-samples/master/big-buck-bunny-1080p-60fps-30sec.mp4",
+    "sourceUrl": "https://github.com/chthomos/video-media-samples",
+    "description": "Demonstration video with simulated telemetry.",
+    "isMock": true,
+    "telemetry": {
+      "fps": 60,
+      "verticalRecoilDeg": 3.2,
+      "syncOffsetMs": 20
+    },
+    "endorseCount": 0
+  },
+  {
+    "_id": "000000000000000000000004",
+    "title": "TanVuu - Mock Reel 04",
+    "playerTag": "TanVuu",
+    "tournament": "PUBG Asia Stars 2026",
+    "stage": "Grand Finals",
+    "videoUrl": "https://raw.githubusercontent.com/chthomos/video-media-samples/master/big-buck-bunny-1080p-60fps-30sec.mp4",
+    "sourceUrl": "https://github.com/chthomos/video-media-samples",
+    "description": "Demonstration video with simulated telemetry.",
+    "isMock": true,
+    "telemetry": {
+      "fps": 60,
+      "verticalRecoilDeg": 2.1,
+      "syncOffsetMs": 15
+    },
+    "endorseCount": 0
+  }
+]

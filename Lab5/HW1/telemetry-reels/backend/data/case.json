@@ -1,0 +1,37 @@
+{
+  "title": "PUBG Asia Stars 2026 Case",
+  "campaign": "#JusticeForHimassTanVuu",
+  "tournament": "PUBG Asia Stars 2026",
+  "players": [
+    {
+      "playerTag": "Himass",
+      "team": "Anyone's Legend"
+    },
+    {
+      "playerTag": "TanVuu",
+      "team": "The Expendables"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2026-09-23",
+      "title": "Official investigation results",
+      "description": "KRAFTON announced its findings regarding the use of external information during competition.",
+      "sourceUrl": "https://www.pubg.com/vi/news/11155?category=notice"
+    },
+    {
+      "date": "2026-09-23",
+      "title": "Permanent bans",
+      "description": "KRAFTON announced permanent game account bans and bans from official PUBG esports competitions for both players.",
+      "sourceUrl": "https://www.pubg.com/vi/news/11155?category=notice"
+    },
+    {
+      "date": "2026-09-23",
+      "title": "Operational accountability",
+      "description": "KRAFTON acknowledged shortcomings in tournament operations and communication.",
+      "sourceUrl": "https://www.pubg.com/vi/news/11155?category=notice"
+    }
+  ],
+  "officialSource": "https://www.pubg.com/vi/news/11155?category=notice",
+  "disclaimer": "The case timeline is based on official sources. All demonstration videos and recoil telemetry are simulated and do not constitute actual esports evidence."
+}
