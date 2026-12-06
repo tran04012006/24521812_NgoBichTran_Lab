@@ -90,3 +90,36 @@ using Mongoose 8.
 
 Database connection only.
 No schemas, data insertion or business APIs.
+
+# Task 4 - Database Schemas
+
+## Objective
+
+Create MongoDB schemas using Mongoose 8 and
+insert the mock reel dataset into the database.
+
+## Task Decomposition
+
+- [ ] Create the models directory.
+- [ ] Implement the Reel schema.
+- [ ] Implement the AppealSignature schema.
+- [ ] Create a compound unique index.
+- [ ] Create a database seed script.
+- [ ] Insert mock reel data into MongoDB.
+- [ ] Verify collections and indexes.
+- [ ] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- Reel documents store video and telemetry metadata.
+- Every Reel document has a unique ObjectId.
+- AppealSignature stores reelId and voterHash.
+- The compound index prevents duplicate endorsements.
+- Four mock reels are stored in MongoDB.
+- Running the seed script again does not duplicate reels.
+- Running the seed script does not reset endorsements.
+
+## Scope
+
+Database schemas and initial data insertion only.
+No REST API or frontend implementation.
