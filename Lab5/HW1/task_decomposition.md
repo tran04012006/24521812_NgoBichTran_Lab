@@ -263,3 +263,30 @@ React 19 and a CSS-animated HUD.
 ## Scope
 
 Telemetry HUD only. No filtering, endorsement controls, or additional APIs.
+
+# Task 10 - Zero-Effect Derived Filtering
+
+## Objective
+
+Filter the reel feed by player, tournament stage, or both in React 19.
+
+## Task Decomposition
+
+- [x] Derive filter options from the loaded reels and store the two selections.
+- [x] Filter the loaded reels during render and preserve stable `_id` keys.
+- [x] Add accessible filter buttons, a result count, and an empty state.
+- [x] Reset scroll position after a selection and keep filters above the feed.
+- [x] Preserve request cancellation, automatic playback, and the telemetry HUD.
+- [x] Verify all nine filter combinations, request counts, and the production build.
+- [x] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- Both filters work independently and together.
+- Filter changes do not trigger additional API requests.
+- Each filter group identifies its selected button with `aria-pressed`.
+- The feed shows a result count and a clear message when nothing matches.
+
+## Scope
+
+Frontend filtering only. No new endpoints or dependencies.
