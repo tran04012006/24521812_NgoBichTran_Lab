@@ -209,3 +209,30 @@ Build a vertical reel feed with React 19, native HTML video, and CSS Scroll Snap
 
 Vertical feed and manual video playback. No autoplay, telemetry HUD, filtering,
 or endorsement button.
+
+# Task 8 - Automatic Video Playback
+
+## Objective
+
+Use IntersectionObserver and the HTML video API to play the visible reel.
+
+## Task Decomposition
+
+- [x] Attach refs to the reel card and video.
+- [x] Observe visibility within the scrolling feed.
+- [x] Play muted video at 60% visibility and pause below that threshold.
+- [x] Handle rejected playback promises and preserve native controls.
+- [x] Disconnect the observer and pause playback during cleanup.
+- [x] Test scrolling, manual pause, Strict Mode, and the production build.
+- [x] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- The visible video starts automatically when the browser allows muted playback.
+- Off-screen reels pause as the user scrolls.
+- Rapid scrolling and blocked playback do not cause unhandled rejections.
+- Users can still pause and resume playback with native controls.
+
+## Scope
+
+Automatic playback only. No telemetry HUD, filtering, or endorsement controls.

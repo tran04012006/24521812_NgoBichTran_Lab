@@ -1,9 +1,45 @@
+import { useEffect, useRef } from "react";
+
+const playbackThreshold = 0.6;
+
 export default function ReelCard({ reel }) {
   const titleId = `title-${reel._id}`;
+  const cardRef = useRef(null);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    const video = videoRef.current;
+    if (!card || !video || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
+      if (entry.isIntersecting && entry.intersectionRatio >= playbackThreshold) {
+        video.play().catch((error) => {
+          if (error.name !== "AbortError") {
+            console.warn("Video playback failed:", error.message);
+          }
+        });
+      } else {
+        video.pause();
+      }
+    }, { root: card.closest(".reels-feed"), threshold: playbackThreshold });
+
+    observer.observe(card);
+
+    return () => {
+      observer.disconnect();
+      observer.takeRecords();
+      video.pause();
+    };
+  }, []);
 
   return (
-    <article className="reel-card" aria-labelledby={titleId}>
+    <article ref={cardRef} className="reel-card" aria-labelledby={titleId}>
       <video
+        ref={videoRef}
         className="reel-video"
         src={reel.videoUrl}
         aria-label={reel.title}
