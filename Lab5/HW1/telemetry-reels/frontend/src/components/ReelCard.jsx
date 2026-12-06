@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import TelemetryHUD from "./TelemetryHUD.jsx";
 
 const playbackThreshold = 0.6;
 
@@ -38,19 +39,22 @@ export default function ReelCard({ reel }) {
 
   return (
     <article ref={cardRef} className="reel-card" aria-labelledby={titleId}>
-      <video
-        ref={videoRef}
-        className="reel-video"
-        src={reel.videoUrl}
-        aria-label={reel.title}
-        controls
-        muted
-        loop
-        playsInline
-        preload="metadata"
-      >
-        Your browser does not support HTML5 video.
-      </video>
+      <div className="reel-video-container">
+        <video
+          ref={videoRef}
+          className="reel-video"
+          src={reel.videoUrl}
+          aria-label={reel.title}
+          controls
+          muted
+          loop
+          playsInline
+          preload="metadata"
+        >
+          Your browser does not support HTML5 video.
+        </video>
+        <TelemetryHUD telemetry={reel.telemetry} isMock={reel.isMock} />
+      </div>
 
       <div className="reel-info">
         {reel.isMock && (

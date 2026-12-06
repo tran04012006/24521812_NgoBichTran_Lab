@@ -236,3 +236,30 @@ Use IntersectionObserver and the HTML video API to play the visible reel.
 ## Scope
 
 Automatic playback only. No telemetry HUD, filtering, or endorsement controls.
+
+# Task 9 - Recoil Telemetry HUD
+
+## Objective
+
+Display each reel's FPS, vertical recoil angle, and synchronization offset using
+React 19 and a CSS-animated HUD.
+
+## Task Decomposition
+
+- [x] Render the telemetry values and identify simulated data.
+- [x] Integrate the HUD with `ReelCard` and preserve automatic video playback.
+- [x] Animate the ticker using CSS `@keyframes` with pause and resume controls.
+- [x] Respect reduced-motion preferences and adapt to short screens.
+- [x] Test telemetry rendering, keyboard controls, playback, and the build.
+- [x] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- Each reel displays its own FPS, recoil in degrees, and sync offset in milliseconds.
+- Missing fields display `N/A`, and zero values display as zero.
+- Users can pause or resume the ticker. Reduced motion keeps the static metrics visible.
+- The video remains usable on short screens and auto-plays as reels enter view.
+
+## Scope
+
+Telemetry HUD only. No filtering, endorsement controls, or additional APIs.

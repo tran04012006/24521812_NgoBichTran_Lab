@@ -55,15 +55,24 @@ body {
   scroll-snap-stop: always;
 }
 
-.reel-video,
+.reel-video-container,
 .reel-info {
   width: 100%;
   max-width: 600px;
   margin-inline: auto;
 }
 
+.reel-video-container {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .reel-video {
   display: block;
+  width: 100%;
   flex: 1 1 0;
   min-height: 0;
   object-fit: contain;
@@ -97,6 +106,125 @@ body {
   font-weight: bold;
 }
 
+.telemetry-hud {
+  position: absolute;
+  inset: 8px 8px auto;
+  padding: 12px;
+  border: 1px solid #22c55e;
+  border-radius: 8px;
+  background: rgb(5 15 10 / 95%);
+  color: #fff;
+  font-family: monospace;
+}
+
+.telemetry-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.telemetry-heading h3 {
+  margin: 0;
+  color: #4ade80;
+  font-size: 12px;
+}
+
+.telemetry-mock {
+  color: #facc15;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.telemetry-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.telemetry-metric {
+  padding: 7px;
+  border-radius: 4px;
+  background-color: #14251b;
+  overflow-wrap: anywhere;
+}
+
+.telemetry-metric dt {
+  color: #ddd;
+  font-size: 10px;
+}
+
+.telemetry-metric dd {
+  margin: 4px 0 0;
+  color: #4ade80;
+  font-size: clamp(13px, 3vw, 20px);
+  font-weight: bold;
+}
+
+.telemetry-ticker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.telemetry-ticker {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 7px;
+  border-radius: 4px;
+  background-color: #14251b;
+}
+
+.telemetry-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  color: #4ade80;
+  white-space: nowrap;
+  animation: telemetry-scroll 12s linear infinite;
+}
+
+.telemetry-track span {
+  flex: 1 0 auto;
+  padding-inline: 12px 32px;
+}
+
+.telemetry-track.paused {
+  animation-play-state: paused;
+}
+
+@keyframes telemetry-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.telemetry-toggle {
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid #4ade80;
+  border-radius: 4px;
+  background-color: #243c2d;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .telemetry-ticker-row {
+    display: none;
+  }
+
+  .telemetry-track {
+    animation: none;
+  }
+}
+
 .status-screen {
   height: 100dvh;
   display: grid;
@@ -110,13 +238,31 @@ body {
   outline-offset: -3px;
 }
 
-@media (max-height: 480px) {
+@media (max-height: 500px) {
   .app-header,
   .reel-info {
     padding-block: 8px;
   }
 
   .reel-card {
+    height: auto;
+    min-height: 100dvh;
     padding-top: 60px;
+  }
+
+  .reel-video-container {
+    flex: 1 0 auto;
+  }
+
+  .reel-video {
+    flex: 1 0 30dvh;
+    min-height: 88px;
+  }
+
+  .telemetry-hud {
+    position: static;
+    order: -1;
+    margin-inline: 8px;
+    padding: 6px;
   }
 }
