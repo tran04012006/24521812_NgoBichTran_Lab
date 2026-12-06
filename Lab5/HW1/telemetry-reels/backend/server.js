@@ -1,4 +1,5 @@
 import express from "express";
+import connectDB from "./config/db.js";
 
 const app = express();
 
@@ -12,8 +13,23 @@ app.get("/", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(
-    `Server is running at http://localhost:${PORT}`
-  );
-});
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(
+        `Server is running at http://localhost:${PORT}`
+      );
+    });
+  } catch (error) {
+    console.error(
+      "Failed to start server:",
+      error.message
+    );
+
+    process.exit(1);
+  }
+};
+
+startServer();

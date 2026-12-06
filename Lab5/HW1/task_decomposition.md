@@ -59,3 +59,34 @@ Telemetry Reels Platform.
 
 Evidence data preparation only.
 No database connection, API or frontend implementation.
+# Task 3 - Database Connection
+
+## Objective
+
+Connect the Express 5 backend to MongoDB Atlas
+using Mongoose 8.
+
+## Task Decomposition
+
+- [ ] Create a MongoDB Atlas database.
+- [ ] Configure database authentication.
+- [ ] Configure network access.
+- [ ] Add the MongoDB URI to environment variables.
+- [ ] Implement the database connection.
+- [ ] Integrate the connection into Express.
+- [ ] Verify the database connection.
+- [ ] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- Backend connects successfully to MongoDB.
+- Mongoose 8 is used.
+- Database credentials are stored in .env.
+- Backend starts only after connecting to MongoDB.
+- Connection errors are handled correctly.
+- Database credentials are not committed to Git.
+
+## Scope
+
+Database connection only.
+No schemas, data insertion or business APIs.
