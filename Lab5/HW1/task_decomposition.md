@@ -181,3 +181,31 @@ Implement endorsements using Express 5, Mongoose 8, and MongoDB transactions.
 ## Scope
 
 Backend endorsement API only. No frontend endorsement button or authentication.
+
+# Task 7 - Vertical Video Feed
+
+## Objective
+
+Build a vertical reel feed with React 19, native HTML video, and CSS Scroll Snap.
+
+## Task Decomposition
+
+- [x] Create `ReelCard` with manual playback controls and a mock video label.
+- [x] Fetch `GET /api/v2/reels` and render reels using stable `_id` keys.
+- [x] Cancel obsolete requests with `AbortController`.
+- [x] Handle loading, empty, and error states.
+- [x] Use `100dvh` and vertical CSS Scroll Snap.
+- [x] Test scrolling, remote video playback, and the production build.
+- [x] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- Each reel fills one viewport and scrolls to a stable snap position.
+- Each reel displays its title, player, tournament stage, and description.
+- Remote MP4s play through native controls, and mock videos are clearly labeled.
+- The feed supports keyboard focus and displays API failures.
+
+## Scope
+
+Vertical feed and manual video playback. No autoplay, telemetry HUD, filtering,
+or endorsement button.
