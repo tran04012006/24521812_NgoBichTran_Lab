@@ -123,3 +123,33 @@ insert the mock reel dataset into the database.
 
 Database schemas and initial data insertion only.
 No REST API or frontend implementation.
+
+# Task 5 - Reel API
+
+## Objective
+
+Retrieve reel data from MongoDB using Express 5 and Mongoose 8.
+
+## Task Decomposition
+
+- [x] Create the routes directory.
+- [x] Implement GET /api/v2/reels.
+- [x] Retrieve reel documents from MongoDB.
+- [x] Return reel data in JSON format.
+- [x] Handle database errors.
+- [x] Register the route in Express.
+- [x] Test the endpoint.
+- [x] Test the Vite API proxy.
+- [x] Commit the completed implementation.
+
+## Acceptance Criteria
+
+- GET /api/v2/reels returns HTTP 200 and all stored reels.
+- Each reel includes a stable `_id`, video URL, player tag, tournament stage,
+  telemetry metadata, and endorsement count.
+- Database errors return HTTP 500 with a JSON message.
+- The Vite proxy forwards requests to the Express endpoint.
+
+## Scope
+
+Read-only Reel API. No endorsement API, filtering logic, or frontend UI.

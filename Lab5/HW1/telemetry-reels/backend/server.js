@@ -1,5 +1,6 @@
 import express from "express";
 import connectDB from "./config/db.js";
+import reelRoutes from "./routes/reelRoutes.js";
 
 const app = express();
 
@@ -12,6 +13,8 @@ app.get("/", (req, res) => {
     message: "Telemetry Reels API is running"
   });
 });
+
+app.use("/api/v2/reels", reelRoutes);
 
 const startServer = async () => {
   try {
