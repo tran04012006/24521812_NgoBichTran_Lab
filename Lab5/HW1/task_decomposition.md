@@ -27,3 +27,35 @@ using React 19, Express 5 and Mongoose 8.
 
 Project initialization only.
 No business logic or additional features.
+
+# Task 2 - Prepare Evidence Data
+
+## Objective
+
+Prepare structured esports evidence data for the
+Telemetry Reels Platform.
+
+## Task Decomposition
+
+- [ ] Verify esports case information and ban timeline.
+- [ ] Collect evidence video clips.
+- [ ] Verify video frame rates.
+- [ ] Prepare telemetry metadata.
+- [ ] Create a JSON evidence dataset.
+- [ ] Commit the evidence dataset.
+
+## Acceptance Criteria
+
+- Evidence clips have unique identifiers.
+- Evidence clips contain player tags.
+- Evidence clips contain tournament stages.
+- Evidence clips contain video paths.
+- Telemetry metadata includes fps,
+  verticalRecoilDeg and syncOffsetMs.
+- Case information is supported by reliable sources.
+- Unverified information is not presented as fact.
+
+## Scope
+
+Evidence data preparation only.
+No database connection, API or frontend implementation.
