@@ -290,3 +290,30 @@ Filter the reel feed by player, tournament stage, or both in React 19.
 ## Scope
 
 Frontend filtering only. No new endpoints or dependencies.
+
+# Task 11 - Integration and Testing
+
+## Objective
+
+Connect the React reel feed to the atomic endorsement API and verify the flow end to end.
+
+## Task Decomposition
+
+- [x] Store an anonymous voter identifier in `localStorage`.
+- [x] Send endorsements to `PATCH /api/v2/reels/:id/endorse`.
+- [x] Display the server count and handle pending, success, duplicate, and failure states.
+- [x] Preserve endorsement state across filtering and recover from failed requests.
+- [x] Verify playback, telemetry, filtering, keyboard access, and concurrent endorsements.
+- [x] Verify the production build and create the Task 11 commit.
+
+## Acceptance Criteria
+
+- Successful requests update the visible count from the API response.
+- Duplicate requests receive HTTP 409 and leave the count unchanged.
+- A pending request prevents additional submissions for the same reel.
+- The voter identifier survives page refresh. The API confirms a prior endorsement on retry.
+- A failed request leaves the count unchanged and allows another attempt.
+
+## Scope
+
+Frontend endorsement integration and system testing. No authentication or new dependencies.

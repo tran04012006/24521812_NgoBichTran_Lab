@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
+import EndorseButton from "./EndorseButton.jsx";
 import TelemetryHUD from "./TelemetryHUD.jsx";
 
 const playbackThreshold = 0.6;
 
-export default function ReelCard({ reel }) {
+export default function ReelCard({ reel, endorsement, onEndorse }) {
   const titleId = `title-${reel._id}`;
   const cardRef = useRef(null);
   const videoRef = useRef(null);
@@ -64,6 +65,11 @@ export default function ReelCard({ reel }) {
         <p>{reel.playerTag}</p>
         <p>{reel.tournament} · {reel.stage}</p>
         <p>{reel.description}</p>
+        <EndorseButton
+          count={reel.endorseCount ?? 0}
+          endorsement={endorsement}
+          onEndorse={onEndorse}
+        />
       </div>
     </article>
   );

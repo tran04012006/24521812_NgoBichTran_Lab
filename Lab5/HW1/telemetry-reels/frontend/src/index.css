@@ -293,6 +293,57 @@ body {
   text-align: center;
 }
 
+.endorsement-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #444;
+}
+
+.endorsement-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.endorse-button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid #4ade80;
+  border-radius: 6px;
+  background-color: #4ade80;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.endorse-button:hover:enabled {
+  background-color: #86efac;
+}
+
+.endorse-button:disabled {
+  border-color: #888;
+  background-color: #444;
+  color: #fff;
+  cursor: default;
+}
+
+.endorse-button[aria-pressed="true"] {
+  border-color: #4ade80;
+  background-color: #164e2e;
+}
+
+.endorsement-count {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.reel-info .endorsement-message {
+  min-height: 1.25em;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
 .status-screen {
   flex: 1;
   min-height: 0;
@@ -307,7 +358,7 @@ body {
   outline-offset: -3px;
 }
 
-@media (max-height: 650px) {
+@media (max-height: 750px) {
   .app-header,
   .reel-info {
     padding-block: 8px;

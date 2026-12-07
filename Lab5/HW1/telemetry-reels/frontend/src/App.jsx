@@ -2,11 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import ReelCard from "./components/ReelCard.jsx";
 import ReelFilters from "./components/ReelFilters.jsx";
 
+function getVoterHash() {
+  const storageKey = "telemetry-voter-hash";
+  const savedHash = localStorage.getItem(storageKey);
+  if (savedHash) return savedHash;
+
+  const voterHash = crypto.randomUUID();
+  localStorage.setItem(storageKey, voterHash);
+  return voterHash;
+}
+
 export default function App() {
   const [feed, setFeed] = useState({ status: "loading" });
   const [player, setPlayer] = useState(null);
   const [stage, setStage] = useState(null);
+  const [endorsements, setEndorsements] = useState({});
   const feedRef = useRef(null);
+  const pendingReels = useRef(new Set());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +68,48 @@ export default function App() {
     feedRef.current?.scrollTo(0, 0);
   }
 
+  async function endorseReel(reelId) {
+    if (pendingReels.current.has(reelId) || endorsements[reelId]?.status === "endorsed") return;
+
+    function setStatus(status, message) {
+      setEndorsements((previous) => ({ ...previous, [reelId]: { status, message } }));
+    }
+
+    pendingReels.current.add(reelId);
+    setStatus("pending");
+
+    try {
+      const response = await fetch(`/api/v2/reels/${encodeURIComponent(reelId)}/endorse`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voterHash: getVoterHash() })
+      });
+
+      if (response.status === 409) {
+        setStatus("endorsed", "You have already endorsed this reel.");
+        return;
+      }
+
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !Number.isInteger(result?.endorseCount) || result.endorseCount < 0) {
+        setStatus("error", "Unable to endorse this reel. Please try again.");
+        return;
+      }
+
+      setFeed((previous) => ({
+        ...previous,
+        reels: previous.reels.map((reel) =>
+          reel._id === reelId ? { ...reel, endorseCount: result.endorseCount } : reel
+        )
+      }));
+      setStatus("endorsed", "Endorsement successful.");
+    } catch {
+      setStatus("error", "Unable to endorse this reel. Please try again.");
+    } finally {
+      pendingReels.current.delete(reelId);
+    }
+  }
+
   return (
     <>
       <header className="app-header">
@@ -81,7 +135,14 @@ export default function App() {
       {status === "ready" ? (
         <main ref={feedRef} className="reels-feed" aria-label="Video reels" tabIndex={0}>
           {filteredReels.length ? (
-            filteredReels.map((reel) => <ReelCard key={reel._id} reel={reel} />)
+            filteredReels.map((reel) => (
+              <ReelCard
+                key={reel._id}
+                reel={reel}
+                endorsement={endorsements[reel._id]}
+                onEndorse={() => endorseReel(reel._id)}
+              />
+            ))
           ) : (
             <div className="empty-state">
               <p>{reels.length ? "No reels match your filters." : "No reels available."}</p>
