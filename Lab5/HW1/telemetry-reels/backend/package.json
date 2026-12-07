@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file=.env server.js",
+    "predev": "node --env-file-if-exists=.env.local scripts/start-local-db.js",
+    "dev": "node --watch --env-file=.env --env-file-if-exists=.env.local server.js",
     "start": "node --env-file=.env server.js",
     "seed": "node --env-file=.env scripts/seed.js"
   },
