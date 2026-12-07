@@ -1,0 +1,17 @@
+{
+  "caseId": "CASE-001",
+  "evidenceId": "EVD-001",
+  "isSimulated": true,
+  "player": {
+    "playerId": "PLAYER-001",
+    "username": "DemoPlayer"
+  },
+  "ban": {
+    "banId": "BAN-001",
+    "reason": "Suspicious recoil behavior",
+    "issuedAt": "2026-12-01T10:00:08.000Z",
+    "issuedBy": "Automated Anti-Cheat System",
+    "status": "ACTIVE"
+  },
+  "appeals": []
+}

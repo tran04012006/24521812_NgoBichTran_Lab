@@ -1,0 +1,32 @@
+{
+  "evidenceId": "EVD-001",
+  "playerId": "PLAYER-001",
+  "isSimulated": true,
+  "source": "Simulated Official Game Server",
+  "events": [
+    {
+      "eventId": "LOG-001",
+      "eventType": "SESSION_STARTED",
+      "timestamp": "2026-12-01T10:00:00.000Z",
+      "description": "Player started the gaming session."
+    },
+    {
+      "eventId": "LOG-002",
+      "eventType": "SUSPICIOUS_ACTIVITY",
+      "timestamp": "2026-12-01T10:00:05.000Z",
+      "description": "Server flagged suspicious recoil behavior."
+    },
+    {
+      "eventId": "LOG-003",
+      "eventType": "BAN_ISSUED",
+      "timestamp": "2026-12-01T10:00:08.000Z",
+      "description": "Automated anti-cheat ban was issued."
+    },
+    {
+      "eventId": "LOG-004",
+      "eventType": "SESSION_TERMINATED",
+      "timestamp": "2026-12-01T10:00:09.000Z",
+      "description": "Player was disconnected from the server."
+    }
+  ]
+}

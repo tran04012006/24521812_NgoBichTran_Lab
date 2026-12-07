@@ -1,0 +1,67 @@
+{
+  "evidenceId": "EVD-001",
+  "playerId": "PLAYER-001",
+  "isSimulated": true,
+  "samples": [
+    {
+      "timestamp": "2026-12-01T10:00:00.000Z",
+      "fps": 60,
+      "verticalRecoil": 0.42,
+      "desyncMs": 12
+    },
+    {
+      "timestamp": "2026-12-01T10:00:01.000Z",
+      "fps": 59,
+      "verticalRecoil": 0.45,
+      "desyncMs": 14
+    },
+    {
+      "timestamp": "2026-12-01T10:00:02.000Z",
+      "fps": 60,
+      "verticalRecoil": 0.41,
+      "desyncMs": 11
+    },
+    {
+      "timestamp": "2026-12-01T10:00:03.000Z",
+      "fps": 58,
+      "verticalRecoil": 0.48,
+      "desyncMs": 18
+    },
+    {
+      "timestamp": "2026-12-01T10:00:04.000Z",
+      "fps": 60,
+      "verticalRecoil": 0.43,
+      "desyncMs": 13
+    },
+    {
+      "timestamp": "2026-12-01T10:00:05.000Z",
+      "fps": 59,
+      "verticalRecoil": 0.44,
+      "desyncMs": 15
+    },
+    {
+      "timestamp": "2026-12-01T10:00:06.000Z",
+      "fps": 60,
+      "verticalRecoil": 0.4,
+      "desyncMs": 10
+    },
+    {
+      "timestamp": "2026-12-01T10:00:07.000Z",
+      "fps": 60,
+      "verticalRecoil": 0.46,
+      "desyncMs": 12
+    },
+    {
+      "timestamp": "2026-12-01T10:00:08.000Z",
+      "fps": 57,
+      "verticalRecoil": 0.49,
+      "desyncMs": 20
+    },
+    {
+      "timestamp": "2026-12-01T10:00:09.000Z",
+      "fps": 60,
+      "verticalRecoil": 0.42,
+      "desyncMs": 13
+    }
+  ]
+}

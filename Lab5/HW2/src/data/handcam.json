@@ -1,0 +1,40 @@
+{
+  "evidenceId": "EVD-001",
+  "playerId": "PLAYER-001",
+  "isSimulated": true,
+  "source": "Simulated 60 FPS Handcam POV",
+  "fps": 60,
+  "durationSeconds": 10,
+  "totalFrames": 600,
+  "startTimestamp": "2026-12-01T10:00:00.000Z",
+  "events": [
+    {
+      "eventId": "CAM-001",
+      "eventType": "SESSION_STARTED",
+      "frameNumber": 0,
+      "timestamp": "2026-12-01T10:00:00.000Z",
+      "description": "Handcam recording started."
+    },
+    {
+      "eventId": "CAM-002",
+      "eventType": "SUSPICIOUS_ACTIVITY",
+      "frameNumber": 306,
+      "timestamp": "2026-12-01T10:00:05.100Z",
+      "description": "Recorded player input during the flagged activity."
+    },
+    {
+      "eventId": "CAM-003",
+      "eventType": "BAN_ISSUED",
+      "frameNumber": 492,
+      "timestamp": "2026-12-01T10:00:08.200Z",
+      "description": "Ban notification appeared on the player screen."
+    },
+    {
+      "eventId": "CAM-004",
+      "eventType": "SESSION_TERMINATED",
+      "frameNumber": 546,
+      "timestamp": "2026-12-01T10:00:09.100Z",
+      "description": "Player was disconnected."
+    }
+  ]
+}
