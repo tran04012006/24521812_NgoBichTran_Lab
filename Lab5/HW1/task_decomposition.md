@@ -317,3 +317,27 @@ Connect the React reel feed to the atomic endorsement API and verify the flow en
 ## Scope
 
 Frontend endorsement integration and system testing. No authentication or new dependencies.
+
+# Task 12 - Final Submission
+
+## Objective
+
+Prepare the project documentation, verify the application, and assemble the submission demo.
+
+## Task Decomposition
+
+- [x] Document installation, MongoDB configuration, the API, and the demo.
+- [x] Add a credential-free `backend/.env.example`.
+- [x] Verify dependencies, database seeding, playback, filtering, and endorsement behavior.
+- [x] Verify the production build, Git history, and ignored local files.
+- [x] Record the demo and add the Google Drive link to the README.
+- [x] Commit the final documentation and push it to GitHub.
+
+The end-to-end check used Edge, Express, and an isolated local MongoDB replica set.
+The existing sample dataset was seeded twice without duplicates. The production
+build passed. The assignment's Part 2, Slide 30 contract, lecturer approval for
+mock evidence, and full WCAG conformance remain unverified.
+
+## Scope
+
+Documentation, verification, and submission only. No new application features.
