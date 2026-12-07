@@ -1,0 +1,23 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  min-height: 100dvh;
+  padding: clamp(16px, 5vw, 32px);
+}
+
+h1 {
+  margin-top: 0;
+}
+
+p {
+  color: #94a3b8;
+}
