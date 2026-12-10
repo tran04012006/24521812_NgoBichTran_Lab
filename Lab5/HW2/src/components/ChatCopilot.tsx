@@ -184,7 +184,7 @@ function ChatCopilot() {
 
       <p className="chat-disclaimer">
         Responses use local simulated evidence.
-        Appeals are preview-only.
+        Approved drafts are saved in this browser.
       </p>
     </aside>
   );

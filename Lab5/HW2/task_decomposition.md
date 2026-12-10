@@ -18,7 +18,7 @@
 - [x] Task 5: Chat Copilot Interface
 - [x] Task 6: queryEvidenceTelemetry Tool
 - [x] Task 7: compareBanTimeline Tool
-- [ ] Task 8: draftCommunityAppeal Tool
+- [x] Task 8: draftCommunityAppeal Tool
 - [ ] Task 9: WebMCP Registration and Lifecycle
 - [ ] Task 10: Human-in-the-Loop Consent Gate
 - [ ] Task 11: Prompt-Injection Defense
@@ -29,40 +29,39 @@
 
 ## Current Task
 
-### Task 7 — compareBanTimeline Tool
+### Task 8 — draftCommunityAppeal Tool
 
 #### Objective
 
-Implement a read-only WebMCP tool that compares
-official server ban timestamps against 60 FPS
-handcam POV evidence.
+Implement a protected write-capable WebMCP tool
+for creating community appeal drafts.
 
 #### Implementation Steps
 
-1. Define the timeline comparison tool contract.
-2. Validate incoming requests using Zod.
-3. Verify that the requested evidence exists.
-4. Reuse shared timeline comparison functions.
-5. Return structured comparison results.
-6. Include handcam frame numbers and timestamp differences.
+1. Define the community appeal tool contract.
+2. Validate input using the strict Zod schema.
+3. Verify that the requested ban case exists.
+4. Implement local appeal storage.
+5. Request explicit user consent before saving.
+6. Save the appeal only after approval.
 7. Integrate the tool with Chat Copilot.
-8. Test valid and invalid requests.
-9. Verify the production build.
+8. Test invalid inputs and rejected consent.
+9. Verify production build and lint.
 10. Commit the changes.
 
 #### Acceptance Criteria
 
-- Valid evidence IDs return timeline comparisons.
+- Valid inputs pass strict schema validation.
 - Invalid inputs are rejected.
-- Unknown evidence IDs are rejected.
-- Unexpected input properties are rejected.
-- Handcam FPS and frame numbers are returned.
-- Timestamp differences are calculated correctly.
-- The tool does not modify application state.
-- Chat Copilot uses the shared timeline tool.
-- The tool definition includes a JSON input schema.
+- Unknown case IDs are rejected.
+- Unexpected properties are rejected.
+- Users can review the appeal before saving.
+- Rejected consent causes no state changes.
+- Approved consent creates an appeal draft.
+- Appeals are stored locally.
+- No appeal is submitted to an external service.
 - The production build succeeds.
 
 #### Git Commit
 
-feat: implement read-only ban timeline comparison tool
+feat: implement protected community appeal drafting tool

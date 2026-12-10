@@ -1,11 +1,7 @@
 import { banCase } from "../data";
 
-import {
-  calculateTelemetryMetrics,
-  calculateTimelineComparison,
-} from "./evidenceAnalysis";
-
 import { compareBanTimeline } from "../tools/compareBanTimeline";
+import { draftCommunityAppeal } from "../tools/draftCommunityAppeal";
 import { queryEvidenceTelemetry } from "../tools/queryEvidenceTelemetry";
 
 export type ChatRole = "user" | "assistant";
@@ -27,7 +23,8 @@ export const welcomeMessage =
   "I can help you with:\n" +
   "1. Analyze evidence telemetry.\n" +
   "2. Compare server and handcam timelines.\n" +
-  "3. Preview a community appeal.\n\n" +
+  "3. Draft a community appeal.\n\n" +
+  "Saving an appeal requires your approval.\n\n" +
   "Choose a suggested command to get started.";
 
 function generateTelemetryResponse(): string {
@@ -151,46 +148,93 @@ function generateTimelineResponse(): string {
 }
 
 function generateAppealResponse(): string {
-  const metrics = calculateTelemetryMetrics();
+  // Retrieve evidence through the read-only tools.
 
-  const timeline = calculateTimelineComparison();
+  const telemetryResult =
+    queryEvidenceTelemetry({
+      evidenceId: banCase.evidenceId,
+    });
 
-  const banEvent = timeline.find(
-    (event) => event.eventType === "BAN_ISSUED"
-  );
+  const timelineResult =
+    compareBanTimeline({
+      evidenceId: banCase.evidenceId,
+    });
 
-  const difference =
-    banEvent?.differenceMs ?? null;
+  if (
+    !telemetryResult.success ||
+    !timelineResult.success
+  ) {
+    return (
+      "Unable to prepare the appeal because " +
+      "the evidence could not be retrieved."
+    );
+  }
 
-  return [
-    "COMMUNITY APPEAL — PREVIEW",
-    "",
-    `Case ID: ${banCase.caseId}`,
-    `Player: ${banCase.player.username}`,
-    `Ban ID: ${banCase.ban.banId}`,
-    "",
-    "Title: Request for Ban Review",
-    "",
+  const metrics = telemetryResult.data;
+
+  const timeline = timelineResult.data;
+
+  const title = "Request for Ban Review";
+
+  const content = [
     "Dear Community Moderators,",
     "",
     `I would like to request a review of ban ${banCase.ban.banId}, issued for ${banCase.ban.reason.toLowerCase()}.`,
     "",
+    `Player: ${banCase.player.username}`,
+    `Evidence ID: ${banCase.evidenceId}`,
+    "",
     "The simulated evidence contains the following measurements:",
     "",
     `- Average FPS: ${metrics.averageFps.toFixed(1)}`,
+    `- FPS standard deviation: ${metrics.fpsStandardDeviation.toFixed(2)}`,
     `- Average vertical recoil: ${metrics.averageVerticalRecoil.toFixed(2)}°`,
     `- Average desync: ${metrics.averageDesyncMs.toFixed(1)} ms`,
     `- Ban timestamp difference: ${
-      difference === null
+      timeline.banDifferenceMs === null
         ? "N/A"
-        : `${difference} ms`
+        : `${timeline.banDifferenceMs} ms`
     }`,
     "",
     "I respectfully request a manual review of the server logs and handcam evidence.",
     "",
     "Thank you for your consideration.",
+  ].join("\n");
+
+  // Execute the protected write tool.
+
+  const result = draftCommunityAppeal({
+    caseId: banCase.caseId,
+    title,
+    content,
+  });
+
+  if (!result.success) {
+    return [
+      "COMMUNITY APPEAL DRAFT REQUEST FAILED",
+      "",
+      "Tool: draftCommunityAppeal",
+      `Error: ${result.error.code}`,
+      result.error.message,
+    ].join("\n");
+  }
+
+  const appeal = result.data.appeal;
+
+  return [
+    "COMMUNITY APPEAL SAVED",
     "",
-    "Simulated draft preview. Saving requires user approval.",
+    "Tool: draftCommunityAppeal",
+    `Appeal ID: ${appeal.appealId}`,
+    `Case ID: ${appeal.caseId}`,
+    `Status: ${appeal.status}`,
+    "",
+    `Title: ${appeal.title}`,
+    "",
+    appeal.content,
+    "",
+    "User approval: Granted",
+    "Storage: LocalStorage",
   ].join("\n");
 }
 
