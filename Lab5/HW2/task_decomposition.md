@@ -22,47 +22,44 @@
 - [x] Task 9: WebMCP Registration and Lifecycle
 - [x] Task 10: Human-in-the-Loop Consent Gate
 - [x] Task 11: Prompt-Injection Defense
-- [ ] Task 12: Agent Discovery and Crawler Policy
+- [x] Task 12: Agent Discovery and Crawler Policy
 - [ ] Task 13: Integration and Testing
 - [ ] Task 14: Two-Column Contract Specification
 - [ ] Task 15: Final Submission
 
 ## Current Task
 
-### Task 11 — Prompt-Injection Defense
+### Task 12 — Agent Discovery and Crawler Policy
 
 #### Objective
 
-Protect Chat Copilot and WebMCP tools against
-malicious instructions, unsafe input and
-unauthorized write operations.
+Provide agent-readable application documentation
+and define crawler access policies.
 
 #### Implementation Steps
 
-1. Create shared input security utilities.
-2. Normalize and sanitize untrusted text.
-3. Detect common prompt-injection patterns.
-4. Implement an explicit command allowlist.
-5. Protect direct appeal tool execution.
-6. Preserve strict Zod input validation.
-7. Preserve mandatory human consent.
-8. Verify safe React text rendering.
-9. Test malicious and legitimate inputs.
-10. Verify production build and lint.
-11. Commit the changes.
+1. Create public/llms.txt.
+2. Document all three WebMCP tools.
+3. Describe tool input parameters and permissions.
+4. Document human consent and security restrictions.
+5. Create public/robots.txt.
+6. Define crawler access permissions.
+7. Verify that both files are publicly accessible.
+8. Verify that both files appear in the production build.
+9. Commit the changes.
 
 #### Acceptance Criteria
 
-- Unsupported commands cannot execute tools.
-- Common prompt-injection attempts are rejected.
-- Unsafe appeal content is rejected or sanitized.
-- Unexpected tool properties are rejected.
-- Invalid requests do not open the consent modal.
-- Agent messages cannot bypass human consent.
-- Untrusted text is never executed as code.
-- Legitimate commands remain functional.
-- The production build succeeds.
+- llms.txt is accessible at /llms.txt.
+- robots.txt is accessible at /robots.txt.
+- All three WebMCP tools are documented.
+- Read-only and write permissions are clearly distinguished.
+- Human consent requirements are documented.
+- Simulated evidence is clearly identified.
+- Crawler access policies are defined.
+- Both files are included in the production build.
+- Existing application functionality remains unchanged.
 
 #### Git Commit
 
-security: implement prompt injection defense
+feat: implement agent discovery and crawler policies

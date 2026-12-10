@@ -1,0 +1,6 @@
+# Agentic WebMCP Evidence & Chat Copilot
+# Public homework demonstration
+
+User-agent: *
+Allow: /
+Allow: /llms.txt

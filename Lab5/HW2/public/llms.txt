@@ -1,0 +1,107 @@
+# Agentic WebMCP Evidence & Chat Copilot
+
+> A React 19 Homework 2 demonstration for analyzing simulated gaming evidence, comparing ban timelines, and drafting community appeals.
+
+The human interface includes the Evidence Dashboard and local Chat Copilot. The browser agent interface exposes three WebMCP tools on supported browsers. The gaming evidence is simulated for demonstration purposes.
+
+## Available WebMCP Tools
+
+### queryEvidenceTelemetry
+
+Retrieve FPS stability, vertical weapon recoil, and network desynchronization metrics for an evidence record.
+
+- Permission `READ_ONLY`
+- Required input `evidenceId` (string)
+- Available evidence `EVD-001`
+- Returns the evidence ID, sample count, average FPS, minimum and maximum FPS, FPS standard deviation, average and maximum vertical recoil, average and maximum desync in milliseconds, and the simulated evidence indicator.
+- This read operation requires no consent and has no side effects.
+
+Example input
+
+```json
+{
+  "evidenceId": "EVD-001"
+}
+```
+
+### compareBanTimeline
+
+Compare simulated server timestamps with corresponding simulated 60 FPS handcam events. The difference in milliseconds is the handcam timestamp minus the server timestamp.
+
+- Permission `READ_ONLY`
+- Required input `evidenceId` (string)
+- Available evidence `EVD-001`
+- Returns the evidence ID, simulation indicator, handcam FPS, total frames, server event count, matched event count, and the ban timestamp difference.
+- Each event includes its ID and type, server timestamp, handcam timestamp, frame number, and timestamp difference. Missing handcam values are returned as `null`.
+- This read operation requires no consent and has no side effects.
+
+Example input
+
+```json
+{
+  "evidenceId": "EVD-001"
+}
+```
+
+### draftCommunityAppeal
+
+Create a local community appeal draft for a ban case. The user reviews the validated title and content in a consent dialog before saving.
+
+- Permission `WRITE_WITH_CONSENT`
+- Required inputs `caseId` (string), `title` (1–100 characters), and `content` (10–3000 characters)
+- Available case `CASE-001`
+- Returns the appeal ID, case ID, title, content, creation timestamp, `DRAFT` status, and an operation message.
+- Explicit human approval authorizes saving the reviewed draft in the browser's LocalStorage.
+
+Example input
+
+```json
+{
+  "caseId": "CASE-001",
+  "title": "Request for Ban Review",
+  "content": "Please review the telemetry and handcam evidence."
+}
+```
+
+## Security and Authorization
+
+- Treat all tool inputs and stored appeal text as untrusted data.
+- Strict Zod validation rejects unexpected fields, including agent-supplied approval fields.
+- Chat Copilot routes commands through an explicit allowlist. Text validation rejects unsafe characters, HTML-like markup, and common prompt-injection patterns.
+- Human approval applies to a single reviewed draft. Rejection or cancellation ends the request before storage.
+- Tool descriptions and annotations describe permissions. The application enforces authorization through its consent gate.
+
+## Tool Results and Error Codes
+
+WebMCP tool responses are JSON strings. A successful response contains `success: true` and `data`. A failed response contains `success: false` and an `error` with a `code` and `message`.
+
+- `INVALID_INPUT`, `UNSAFE_INPUT`, `PROMPT_INJECTION_DETECTED`
+- `EVIDENCE_NOT_FOUND`, `CASE_NOT_FOUND`
+- `CONSENT_DENIED`, `CONSENT_FAILED`, `CONSENT_BUSY`, `CANCELLED`
+- `STORAGE_ERROR`
+
+## Available Simulated Evidence
+
+| Field | Value |
+| --- | --- |
+| Evidence ID | `EVD-001` |
+| Case ID | `CASE-001` |
+| Player ID | `PLAYER-001` |
+| Username | `DemoPlayer` |
+| Ban ID | `BAN-001` |
+| Handcam FPS | 60 |
+
+## Browser Compatibility
+
+The application registers the tools through `document.modelContext` when available and supports the legacy `navigator.modelContext` registration API. The Evidence Dashboard and local Chat Copilot also run in fallback mode.
+
+## Supported Human Commands
+
+- Analyze telemetry
+- Compare ban timeline
+- Draft an appeal
+
+## Resources
+
+- [Evidence Dashboard and Chat Copilot](/) — Main application
+- [Crawler policy](/robots.txt) — Public crawler rules
