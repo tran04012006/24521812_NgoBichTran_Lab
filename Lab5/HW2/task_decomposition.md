@@ -19,7 +19,7 @@
 - [x] Task 6: queryEvidenceTelemetry Tool
 - [x] Task 7: compareBanTimeline Tool
 - [x] Task 8: draftCommunityAppeal Tool
-- [ ] Task 9: WebMCP Registration and Lifecycle
+- [x] Task 9: WebMCP Registration and Lifecycle
 - [ ] Task 10: Human-in-the-Loop Consent Gate
 - [ ] Task 11: Prompt-Injection Defense
 - [ ] Task 12: Agent Discovery and Crawler Policy
@@ -29,39 +29,41 @@
 
 ## Current Task
 
-### Task 8 — draftCommunityAppeal Tool
+### Task 9 — WebMCP Registration and Lifecycle
 
 #### Objective
 
-Implement a protected write-capable WebMCP tool
-for creating community appeal drafts.
+Register all three mandatory tools through the
+WebMCP browser API and manage their React lifecycle.
 
 #### Implementation Steps
 
-1. Define the community appeal tool contract.
-2. Validate input using the strict Zod schema.
-3. Verify that the requested ban case exists.
-4. Implement local appeal storage.
-5. Request explicit user consent before saving.
-6. Save the appeal only after approval.
-7. Integrate the tool with Chat Copilot.
-8. Test invalid inputs and rejected consent.
-9. Verify production build and lint.
-10. Commit the changes.
+1. Define WebMCP compatibility types.
+2. Detect native WebMCP browser support.
+3. Create a shared tool registry.
+4. Adapt tool execution results to the browser API.
+5. Implement registration using a React effect.
+6. Implement cleanup using AbortController.
+7. Support legacy unregisterTool where available.
+8. Prevent duplicate registrations.
+9. Implement unsupported-browser fallback.
+10. Display WebMCP registration status.
+11. Verify registration and cleanup.
+12. Verify production build and lint.
+13. Commit the changes.
 
 #### Acceptance Criteria
 
-- Valid inputs pass strict schema validation.
-- Invalid inputs are rejected.
-- Unknown case IDs are rejected.
-- Unexpected properties are rejected.
-- Users can review the appeal before saving.
-- Rejected consent causes no state changes.
-- Approved consent creates an appeal draft.
-- Appeals are stored locally.
-- No appeal is submitted to an external service.
+- All three tools can be registered in supported browsers.
+- Tools expose names, descriptions and JSON input schemas.
+- Read-only tools do not modify application state.
+- Appeal creation still requires user consent.
+- React StrictMode does not leave duplicate registrations.
+- Tools are cleaned up when the component unmounts.
+- Unsupported browsers retain the human interface.
+- Registration errors are handled gracefully.
 - The production build succeeds.
 
 #### Git Commit
 
-feat: implement protected community appeal drafting tool
+feat: integrate WebMCP registration and lifecycle

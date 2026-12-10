@@ -4,7 +4,20 @@ import EvidenceDashboard from
 import ChatCopilot from
   "./components/ChatCopilot";
 
+import WebMCPStatus from
+  "./components/WebMCPStatus";
+
+import {
+  useWebMCP,
+} from "./webmcp/useWebMCP";
+
 function App() {
+  const {
+    status,
+    registeredTools,
+    error,
+  } = useWebMCP();
+
   return (
     <main className="app workspace">
 
@@ -28,6 +41,12 @@ function App() {
           Simulated Evidence
         </span>
       </header>
+
+      <WebMCPStatus
+        status={status}
+        registeredTools={registeredTools}
+        error={error}
+      />
 
       <div className="workspace-layout">
         <EvidenceDashboard />
