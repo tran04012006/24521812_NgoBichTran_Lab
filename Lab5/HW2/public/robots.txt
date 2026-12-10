@@ -1,6 +1,9 @@
 # Agentic WebMCP Evidence & Chat Copilot
-# Public homework demonstration
+# Restrictive public crawler policy
 
 User-agent: *
-Allow: /
-Allow: /llms.txt
+Disallow: /
+Allow: /$
+Allow: /llms.txt$
+Allow: /robots.txt$
+Allow: /assets/
