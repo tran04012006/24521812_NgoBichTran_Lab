@@ -1,5 +1,6 @@
 import { banCase } from "../data";
 
+import { resolveCommand, validateUntrustedText } from "../security/inputSecurity";
 import { compareBanTimeline } from "../tools/compareBanTimeline";
 import { draftCommunityAppeal } from "../tools/draftCommunityAppeal";
 import { queryEvidenceTelemetry } from "../tools/queryEvidenceTelemetry";
@@ -245,33 +246,31 @@ export async function generateCopilotResponse(
     return "The operation was cancelled.";
   }
 
-  const message = input
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
+  const security = validateUntrustedText(input);
+  if (!security.safe) {
+    return [
+      "SECURITY REQUEST BLOCKED",
+      "",
+      `Error: ${security.code}`,
+      security.message,
+      "",
+      "Choose a supported command to continue.",
+    ].join("\n");
+  }
 
-  switch (message) {
-    case "analyze telemetry":
-    case "telemetry":
-    case "fps":
-    case "recoil":
-    case "desync":
+  switch (resolveCommand(security.value)) {
+    case "TELEMETRY":
       return generateTelemetryResponse();
 
-    case "compare ban timeline":
-    case "compare timeline":
-    case "timeline":
-    case "handcam":
+    case "TIMELINE":
       return generateTimelineResponse();
 
-    case "draft an appeal":
-    case "draft appeal":
-    case "appeal":
+    case "APPEAL":
       return generateAppealResponse(signal);
 
     default:
       return [
-        "I do not recognize that command.",
+        "Unsupported command.",
         "",
         "Please try one of the following:",
         "",

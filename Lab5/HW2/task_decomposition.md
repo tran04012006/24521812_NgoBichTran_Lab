@@ -21,7 +21,7 @@
 - [x] Task 8: draftCommunityAppeal Tool
 - [x] Task 9: WebMCP Registration and Lifecycle
 - [x] Task 10: Human-in-the-Loop Consent Gate
-- [ ] Task 11: Prompt-Injection Defense
+- [x] Task 11: Prompt-Injection Defense
 - [ ] Task 12: Agent Discovery and Crawler Policy
 - [ ] Task 13: Integration and Testing
 - [ ] Task 14: Two-Column Contract Specification
@@ -29,41 +29,40 @@
 
 ## Current Task
 
-### Task 10 — Human-in-the-Loop Consent Gate
+### Task 11 — Prompt-Injection Defense
 
 #### Objective
 
-Implement asynchronous human authorization for all
-community appeal write operations.
+Protect Chat Copilot and WebMCP tools against
+malicious instructions, unsafe input and
+unauthorized write operations.
 
 #### Implementation Steps
 
-1. Implement a centralized consent manager.
-2. Create a React consent review modal.
-3. Display the exact appeal title and content.
-4. Convert the appeal tool to asynchronous execution.
-5. Integrate WebMCP user interaction where available.
-6. Support AbortSignal execution cancellation.
-7. Prevent concurrent consent requests.
-8. Update Chat Copilot for asynchronous responses.
-9. Integrate the consent modal into App.
-10. Verify approval, rejection and cancellation.
-11. Verify production build and lint.
-12. Commit the changes.
+1. Create shared input security utilities.
+2. Normalize and sanitize untrusted text.
+3. Detect common prompt-injection patterns.
+4. Implement an explicit command allowlist.
+5. Protect direct appeal tool execution.
+6. Preserve strict Zod input validation.
+7. Preserve mandatory human consent.
+8. Verify safe React text rendering.
+9. Test malicious and legitimate inputs.
+10. Verify production build and lint.
+11. Commit the changes.
 
 #### Acceptance Criteria
 
-- All appeal writes require explicit human consent.
-- Users can review the exact data before approving.
-- Rejected requests do not modify stored appeals.
-- Cancelled requests do not modify stored appeals.
-- Concurrent requests cannot overwrite pending consent.
-- Approval is specific to one appeal request.
-- Browser agents cannot authorize writes through input fields.
-- Human and agent interfaces share the consent mechanism.
-- Unsupported browsers retain the human interface.
+- Unsupported commands cannot execute tools.
+- Common prompt-injection attempts are rejected.
+- Unsafe appeal content is rejected or sanitized.
+- Unexpected tool properties are rejected.
+- Invalid requests do not open the consent modal.
+- Agent messages cannot bypass human consent.
+- Untrusted text is never executed as code.
+- Legitimate commands remain functional.
 - The production build succeeds.
 
 #### Git Commit
 
-feat: implement asynchronous human-in-the-loop consent gate
+security: implement prompt injection defense

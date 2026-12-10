@@ -102,7 +102,7 @@ function ChatCopilot() {
     try {
       const response =
         await generateCopilotResponse(
-          message,
+          value,
           controller.signal
         );
 
