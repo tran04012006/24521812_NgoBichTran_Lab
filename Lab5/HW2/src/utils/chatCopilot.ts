@@ -8,6 +8,8 @@ import {
   calculateTimelineComparison,
 } from "./evidenceAnalysis";
 
+import { queryEvidenceTelemetry } from "../tools/queryEvidenceTelemetry";
+
 export type ChatRole = "user" | "assistant";
 
 export interface ChatMessage {
@@ -31,11 +33,25 @@ export const welcomeMessage =
   "Choose a suggested command to get started.";
 
 function generateTelemetryResponse(): string {
-  const metrics = calculateTelemetryMetrics();
+  const result = queryEvidenceTelemetry({
+    evidenceId: banCase.evidenceId,
+  });
+
+  if (!result.success) {
+    return [
+      "TELEMETRY QUERY FAILED",
+      "",
+      `Error: ${result.error.code}`,
+      result.error.message,
+    ].join("\n");
+  }
+
+  const metrics = result.data;
 
   return [
     "EVIDENCE TELEMETRY ANALYSIS",
     "",
+    "Tool: queryEvidenceTelemetry",
     `Evidence ID: ${metrics.evidenceId}`,
     `Samples: ${metrics.sampleCount}`,
     "",
@@ -53,7 +69,8 @@ function generateTelemetryResponse(): string {
     `- Average: ${metrics.averageDesyncMs.toFixed(1)} ms`,
     `- Maximum: ${metrics.maxDesyncMs} ms`,
     "",
-    "Note: These metrics are based on simulated evidence.",
+    `Data source: ${metrics.isSimulated ? "Simulated evidence" : "Recorded evidence"}`,
+    "Operation: Read-only",
   ].join("\n");
 }
 

@@ -16,7 +16,7 @@
 - [x] Task 3: Data Types and Validation Schemas
 - [x] Task 4: Evidence Dashboard
 - [x] Task 5: Chat Copilot Interface
-- [ ] Task 6: queryEvidenceTelemetry Tool
+- [x] Task 6: queryEvidenceTelemetry Tool
 - [ ] Task 7: compareBanTimeline Tool
 - [ ] Task 8: draftCommunityAppeal Tool
 - [ ] Task 9: WebMCP Registration and Lifecycle
@@ -29,36 +29,37 @@
 
 ## Current Task
 
-### Task 5 — Chat Copilot Interface
+### Task 6 — queryEvidenceTelemetry Tool
 
 #### Objective
 
-Implement a human-facing chat interface using React 19
-and shared evidence analysis functions.
+Implement a read-only WebMCP tool for retrieving FPS
+stability, vertical weapon recoil and desync metrics.
 
 #### Implementation Steps
 
-1. Define chat message types.
-2. Implement rule-based command matching.
-3. Generate telemetry analysis responses.
-4. Generate ban timeline comparison responses.
-5. Generate community appeal previews.
-6. Implement the chat interface.
-7. Integrate the chat with the evidence dashboard.
-8. Verify the application and commit the changes.
+1. Create the tools directory.
+2. Define the telemetry tool contract.
+3. Validate incoming requests using Zod.
+4. Verify that the requested evidence exists.
+5. Reuse shared telemetry calculation functions.
+6. Return structured telemetry results.
+7. Integrate the tool with Chat Copilot.
+8. Test valid and invalid requests.
+9. Verify the production build.
+10. Commit the changes.
 
 #### Acceptance Criteria
 
-- Users can send text messages.
-- Chat messages are displayed correctly.
-- Telemetry requests return calculated evidence metrics.
-- Timeline requests return timestamp comparisons.
-- Appeal requests return draft previews.
-- Appeal previews do not modify application state.
-- Unsupported commands return helpful instructions.
-- No external AI API is required.
+- Valid evidence IDs return telemetry metrics.
+- Invalid inputs are rejected.
+- Unknown evidence IDs are rejected.
+- Unexpected input properties are rejected.
+- The tool does not modify application state.
+- Chat Copilot uses the shared telemetry tool.
+- The tool definition includes a JSON input schema.
 - The production build succeeds.
 
 #### Git Commit
 
-feat: implement chat copilot interface
+feat: implement read-only telemetry query tool
