@@ -15,7 +15,7 @@
 - [x] Task 2: Prepare Evidence Data
 - [x] Task 3: Data Types and Validation Schemas
 - [x] Task 4: Evidence Dashboard
-- [ ] Task 5: Chat Copilot Interface
+- [x] Task 5: Chat Copilot Interface
 - [ ] Task 6: queryEvidenceTelemetry Tool
 - [ ] Task 7: compareBanTimeline Tool
 - [ ] Task 8: draftCommunityAppeal Tool
@@ -29,35 +29,36 @@
 
 ## Current Task
 
-### Task 4 — Evidence Dashboard
+### Task 5 — Chat Copilot Interface
 
 #### Objective
 
-Build a human-facing evidence dashboard using
-React 19 and validated evidence datasets.
+Implement a human-facing chat interface using React 19
+and shared evidence analysis functions.
 
 #### Implementation Steps
 
-1. Create shared evidence analysis functions.
-2. Calculate FPS stability, recoil and desync metrics.
-3. Compare server and handcam timestamps.
-4. Implement the evidence dashboard component.
-5. Display simulated handcam frame information.
-6. Style the dashboard using CSS.
-7. Verify the development server and production build.
-8. Commit the changes.
+1. Define chat message types.
+2. Implement rule-based command matching.
+3. Generate telemetry analysis responses.
+4. Generate ban timeline comparison responses.
+5. Generate community appeal previews.
+6. Implement the chat interface.
+7. Integrate the chat with the evidence dashboard.
+8. Verify the application and commit the changes.
 
 #### Acceptance Criteria
 
-- Player and ban information are displayed.
-- FPS stability metrics are calculated from evidence.
-- Vertical recoil and desync metrics are displayed.
-- Server and handcam timestamps are compared.
-- Handcam frame numbers are displayed.
-- Simulated evidence is clearly identified.
-- The dashboard supports different screen sizes.
+- Users can send text messages.
+- Chat messages are displayed correctly.
+- Telemetry requests return calculated evidence metrics.
+- Timeline requests return timestamp comparisons.
+- Appeal requests return draft previews.
+- Appeal previews do not modify application state.
+- Unsupported commands return helpful instructions.
+- No external AI API is required.
 - The production build succeeds.
 
 #### Git Commit
 
-feat: implement evidence dashboard
+feat: implement chat copilot interface

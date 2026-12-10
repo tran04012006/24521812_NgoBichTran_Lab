@@ -1,9 +1,13 @@
 import EvidenceDashboard from
   "./components/EvidenceDashboard";
 
+import ChatCopilot from
+  "./components/ChatCopilot";
+
 function App() {
   return (
-    <main className="app">
+    <main className="app workspace">
+
       <header className="app-header">
         <div>
           <p className="eyebrow">
@@ -25,7 +29,12 @@ function App() {
         </span>
       </header>
 
-      <EvidenceDashboard />
+      <div className="workspace-layout">
+        <EvidenceDashboard />
+
+        <ChatCopilot />
+      </div>
+
     </main>
   );
 }

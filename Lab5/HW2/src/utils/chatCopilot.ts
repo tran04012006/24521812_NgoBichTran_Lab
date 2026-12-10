@@ -1,0 +1,186 @@
+import {
+  banCase,
+  handcam,
+} from "../data";
+
+import {
+  calculateTelemetryMetrics,
+  calculateTimelineComparison,
+} from "./evidenceAnalysis";
+
+export type ChatRole = "user" | "assistant";
+
+export interface ChatMessage {
+  id: string;
+  role: ChatRole;
+  content: string;
+}
+
+export const suggestedCommands = [
+  "Analyze telemetry",
+  "Compare ban timeline",
+  "Draft an appeal",
+];
+
+export const welcomeMessage =
+  "Hello! I am your Evidence Chat Copilot.\n\n" +
+  "I can help you with:\n" +
+  "1. Analyze evidence telemetry.\n" +
+  "2. Compare server and handcam timelines.\n" +
+  "3. Preview a community appeal.\n\n" +
+  "Choose a suggested command to get started.";
+
+function generateTelemetryResponse(): string {
+  const metrics = calculateTelemetryMetrics();
+
+  return [
+    "EVIDENCE TELEMETRY ANALYSIS",
+    "",
+    `Evidence ID: ${metrics.evidenceId}`,
+    `Samples: ${metrics.sampleCount}`,
+    "",
+    "FPS Stability",
+    `- Average FPS: ${metrics.averageFps.toFixed(1)}`,
+    `- Minimum FPS: ${metrics.minFps}`,
+    `- Maximum FPS: ${metrics.maxFps}`,
+    `- Standard deviation: ${metrics.fpsStandardDeviation.toFixed(2)}`,
+    "",
+    "Vertical Weapon Recoil",
+    `- Average: ${metrics.averageVerticalRecoil.toFixed(2)}°`,
+    `- Maximum: ${metrics.maxVerticalRecoil.toFixed(2)}°`,
+    "",
+    "Network Desync",
+    `- Average: ${metrics.averageDesyncMs.toFixed(1)} ms`,
+    `- Maximum: ${metrics.maxDesyncMs} ms`,
+    "",
+    "Note: These metrics are based on simulated evidence.",
+  ].join("\n");
+}
+
+function generateTimelineResponse(): string {
+  const timeline = calculateTimelineComparison();
+
+  const lines = [
+    "BAN TIMELINE COMPARISON",
+    "",
+    `Evidence ID: ${banCase.evidenceId}`,
+    `Handcam FPS: ${handcam.fps}`,
+    "",
+  ];
+
+  for (const event of timeline) {
+    const eventName =
+      event.eventType.replaceAll("_", " ");
+
+    const serverTime =
+      event.serverTimestamp.slice(11, 23);
+
+    const handcamTime =
+      event.handcamTimestamp?.slice(11, 23) ??
+      "N/A";
+
+    const difference =
+      event.differenceMs === null
+        ? "N/A"
+        : `${event.differenceMs > 0 ? "+" : ""}${event.differenceMs} ms`;
+
+    lines.push(
+      eventName,
+      `- Server: ${serverTime} UTC`,
+      `- Handcam: ${handcamTime} UTC`,
+      `- Frame: ${event.frameNumber ?? "N/A"}`,
+      `- Difference: ${difference}`,
+      ""
+    );
+  }
+
+  lines.push(
+    "All timestamps come from simulated evidence."
+  );
+
+  return lines.join("\n");
+}
+
+function generateAppealResponse(): string {
+  const metrics = calculateTelemetryMetrics();
+
+  const timeline = calculateTimelineComparison();
+
+  const banEvent = timeline.find(
+    (event) => event.eventType === "BAN_ISSUED"
+  );
+
+  const difference =
+    banEvent?.differenceMs ?? null;
+
+  return [
+    "COMMUNITY APPEAL — PREVIEW",
+    "",
+    `Case ID: ${banCase.caseId}`,
+    `Player: ${banCase.player.username}`,
+    `Ban ID: ${banCase.ban.banId}`,
+    "",
+    "Title: Request for Ban Review",
+    "",
+    "Dear Community Moderators,",
+    "",
+    `I would like to request a review of ban ${banCase.ban.banId}, issued for ${banCase.ban.reason.toLowerCase()}.`,
+    "",
+    "The simulated evidence contains the following measurements:",
+    "",
+    `- Average FPS: ${metrics.averageFps.toFixed(1)}`,
+    `- Average vertical recoil: ${metrics.averageVerticalRecoil.toFixed(2)}°`,
+    `- Average desync: ${metrics.averageDesyncMs.toFixed(1)} ms`,
+    `- Ban timestamp difference: ${
+      difference === null
+        ? "N/A"
+        : `${difference} ms`
+    }`,
+    "",
+    "I respectfully request a manual review of the server logs and handcam evidence.",
+    "",
+    "Thank you for your consideration.",
+    "",
+    "Simulated draft preview. Saving requires user approval.",
+  ].join("\n");
+}
+
+export function generateCopilotResponse(
+  input: string
+): string {
+  const message = input
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+  switch (message) {
+    case "analyze telemetry":
+    case "telemetry":
+    case "fps":
+    case "recoil":
+    case "desync":
+      return generateTelemetryResponse();
+
+    case "compare ban timeline":
+    case "compare timeline":
+    case "timeline":
+    case "handcam":
+      return generateTimelineResponse();
+
+    case "draft an appeal":
+    case "draft appeal":
+    case "appeal":
+      return generateAppealResponse();
+
+    default:
+      return [
+        "I do not recognize that command.",
+        "",
+        "Please try one of the following:",
+        "",
+        "- Analyze telemetry",
+        "- Compare ban timeline",
+        "- Draft an appeal",
+      ].join("\n");
+  }
+}
