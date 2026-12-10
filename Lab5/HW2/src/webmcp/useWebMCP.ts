@@ -74,7 +74,12 @@ export function useWebMCP(enabled = true) {
             ...tool,
             execute: async (input, executionContext) => {
               signal.throwIfAborted();
-              return tool.execute(input, executionContext);
+              const executionSignal = executionContext?.signal;
+              return tool.execute(input, {
+                signal: executionSignal ? AbortSignal.any([signal, executionSignal]) : signal,
+                requestUserInteraction:
+                  executionContext?.requestUserInteraction?.bind(executionContext),
+              });
             },
           }, { signal });
 

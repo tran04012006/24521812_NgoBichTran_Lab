@@ -147,7 +147,7 @@ function generateTimelineResponse(): string {
   return lines.join("\n");
 }
 
-function generateAppealResponse(): string {
+async function generateAppealResponse(signal?: AbortSignal): Promise<string> {
   // Retrieve evidence through the read-only tools.
 
   const telemetryResult =
@@ -203,11 +203,10 @@ function generateAppealResponse(): string {
 
   // Execute the protected write tool.
 
-  const result = draftCommunityAppeal({
-    caseId: banCase.caseId,
-    title,
-    content,
-  });
+  const result = await draftCommunityAppeal(
+    { caseId: banCase.caseId, title, content },
+    { signal }
+  );
 
   if (!result.success) {
     return [
@@ -238,9 +237,14 @@ function generateAppealResponse(): string {
   ].join("\n");
 }
 
-export function generateCopilotResponse(
-  input: string
-): string {
+export async function generateCopilotResponse(
+  input: string,
+  signal?: AbortSignal
+): Promise<string> {
+  if (signal?.aborted) {
+    return "The operation was cancelled.";
+  }
+
   const message = input
     .trim()
     .toLowerCase()
@@ -263,7 +267,7 @@ export function generateCopilotResponse(
     case "draft an appeal":
     case "draft appeal":
     case "appeal":
-      return generateAppealResponse();
+      return generateAppealResponse(signal);
 
     default:
       return [

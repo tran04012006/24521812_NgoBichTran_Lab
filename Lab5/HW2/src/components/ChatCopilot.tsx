@@ -30,28 +30,59 @@ function ChatCopilot() {
   const [messages, setMessages] =
     useState<ChatMessage[]>(initialMessages);
 
-  const [input, setInput] = useState("");
+  const [input, setInput] =
+    useState("");
+
+  const [isProcessing, setIsProcessing] =
+    useState(false);
 
   const messagesRef =
     useRef<HTMLDivElement>(null);
 
-  // Keep the latest message visible.
+  const operationRef =
+    useRef<AbortController | null>(null);
+
+  // Automatically scroll to the latest
+  // message or processing indicator.
 
   useEffect(() => {
-    const container = messagesRef.current;
+    const container =
+      messagesRef.current;
 
     if (container) {
       container.scrollTop =
         container.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isProcessing]);
 
-  function sendMessage(value: string) {
+  // Cancel unfinished chat operations
+  // when the component unmounts.
+
+  useEffect(() => {
+    return () => {
+      operationRef.current?.abort();
+
+      operationRef.current = null;
+    };
+  }, []);
+
+  async function sendMessage(
+    value: string
+  ): Promise<void> {
     const message = value.trim();
 
-    if (!message || message.length > 1000) {
+    if (
+      !message ||
+      message.length > 1000 ||
+      operationRef.current !== null
+    ) {
       return;
     }
+
+    const controller =
+      new AbortController();
+
+    operationRef.current = controller;
 
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
@@ -59,19 +90,66 @@ function ChatCopilot() {
       content: message,
     };
 
-    const assistantMessage: ChatMessage = {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content: generateCopilotResponse(message),
-    };
-
-    setMessages((previousMessages) => [
-      ...previousMessages,
+    setMessages((previous) => [
+      ...previous,
       userMessage,
-      assistantMessage,
     ]);
 
     setInput("");
+
+    setIsProcessing(true);
+
+    try {
+      const response =
+        await generateCopilotResponse(
+          message,
+          controller.signal
+        );
+
+      if (
+        controller.signal.aborted ||
+        operationRef.current !== controller
+      ) {
+        return;
+      }
+
+      const assistantMessage:
+        ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: response,
+        };
+
+      setMessages((previous) => [
+        ...previous,
+        assistantMessage,
+      ]);
+    } catch {
+      if (
+        !controller.signal.aborted &&
+        operationRef.current === controller
+      ) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            id: crypto.randomUUID(),
+
+            role: "assistant",
+
+            content:
+              "Unable to complete the operation.",
+          },
+        ]);
+      }
+    } finally {
+      if (
+        operationRef.current === controller
+      ) {
+        operationRef.current = null;
+
+        setIsProcessing(false);
+      }
+    }
   }
 
   function handleSubmit(
@@ -79,18 +157,23 @@ function ChatCopilot() {
   ) {
     event.preventDefault();
 
-    sendMessage(input);
+    void sendMessage(input);
   }
 
   function clearChat() {
+    operationRef.current?.abort();
+
+    operationRef.current = null;
+
     setMessages(initialMessages);
+
     setInput("");
+
+    setIsProcessing(false);
   }
 
   return (
     <aside className="panel chat-copilot">
-
-      {/* Chat header */}
 
       <div className="chat-header">
         <div>
@@ -110,14 +193,13 @@ function ChatCopilot() {
         </button>
       </div>
 
-      {/* Chat message history */}
-
       <div
         className="chat-messages"
         ref={messagesRef}
         role="log"
         aria-label="Chat message history"
         aria-live="polite"
+        aria-busy={isProcessing}
       >
         {messages.map((message) => (
           <article
@@ -137,9 +219,21 @@ function ChatCopilot() {
             </p>
           </article>
         ))}
-      </div>
 
-      {/* Suggested commands */}
+        {isProcessing && (
+          <article
+            className="chat-message assistant"
+          >
+            <span className="message-role">
+              Copilot
+            </span>
+
+            <p className="message-content">
+              Processing request...
+            </p>
+          </article>
+        )}
+      </div>
 
       <div className="suggested-commands">
         <p>Suggested commands</p>
@@ -148,16 +242,24 @@ function ChatCopilot() {
           <button
             type="button"
             key={command}
-            onClick={() =>
-              sendMessage(command)
-            }
+            disabled={isProcessing}
+            onClick={() => {
+              void sendMessage(command);
+            }}
+            style={{
+              opacity:
+                isProcessing ? 0.5 : 1,
+
+              cursor:
+                isProcessing
+                  ? "not-allowed"
+                  : "pointer",
+            }}
           >
             {command}
           </button>
         ))}
       </div>
-
-      {/* Message input */}
 
       <form
         className="chat-input-form"
@@ -166,8 +268,13 @@ function ChatCopilot() {
         <input
           type="text"
           aria-label="Chat message"
-          placeholder="Ask about evidence..."
+          placeholder={
+            isProcessing
+              ? "Processing request..."
+              : "Ask about evidence..."
+          }
           maxLength={1000}
+          disabled={isProcessing}
           value={input}
           onChange={(event) =>
             setInput(event.target.value)
@@ -176,14 +283,17 @@ function ChatCopilot() {
 
         <button
           type="submit"
-          disabled={!input.trim()}
+          disabled={
+            !input.trim() ||
+            isProcessing
+          }
         >
           Send
         </button>
       </form>
 
       <p className="chat-disclaimer">
-        Responses use local simulated evidence.
+        Responses use simulated evidence.
         Approved drafts are saved in this browser.
       </p>
     </aside>

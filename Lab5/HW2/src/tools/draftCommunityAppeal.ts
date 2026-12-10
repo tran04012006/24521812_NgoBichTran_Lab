@@ -1,190 +1,154 @@
 import { banCase } from "../data";
-
 import {
   DraftCommunityAppealInputSchema,
   draftCommunityAppealInputSchema,
 } from "../schemas/toolSchemas";
+import { saveAppeal } from "../store/appealStore";
+import { requestConsent } from "../store/consentStore";
+import type { ConsentDecision } from "../store/consentStore";
+import type { Appeal } from "../types";
+import type { WebMCPExecutionContext } from "../webmcp/types";
 
-import {
-  saveAppeal,
-} from "../store/appealStore";
+type AppealErrorCode =
+  | "INVALID_INPUT"
+  | "CASE_NOT_FOUND"
+  | "CONSENT_DENIED"
+  | "CONSENT_FAILED"
+  | "CONSENT_BUSY"
+  | "CANCELLED"
+  | "STORAGE_ERROR";
 
-import type { Appeal, DraftCommunityAppealInput } from "../types";
-
-// Output type
+type AppealFailure = {
+  success: false;
+  error: { code: AppealErrorCode; message: string };
+};
 
 export type DraftCommunityAppealResult =
-  | {
-      success: true;
-      data: {
-        appeal: Appeal;
-        message: string;
-      };
-    }
-  | {
-      success: false;
-      error: {
-        code:
-          | "INVALID_INPUT"
-          | "CASE_NOT_FOUND"
-          | "CONSENT_DENIED"
-          | "CONSENT_FAILED"
-          | "STORAGE_ERROR";
+  | { success: true; data: { appeal: Appeal; message: string } }
+  | AppealFailure;
 
-        message: string;
-      };
-    };
-
-// Temporary consent mechanism.
-// Native WebMCP consent will be integrated
-// in Task 10.
-
-function requestUserConsent(
-  appeal: DraftCommunityAppealInput
-): boolean {
-  return window.confirm(
-    [
-      "USER APPROVAL REQUIRED",
-      "",
-      "Do you approve saving this appeal draft?",
-      "",
-      `Case ID: ${appeal.caseId}`,
-      "",
-      `Title: ${appeal.title}`,
-      "",
-      "Content:",
-      appeal.content,
-      "",
-      "Approval saves the draft in this browser.",
-    ].join("\n")
-  );
+function failure(code: AppealErrorCode, message: string): AppealFailure {
+  return { success: false, error: { code, message } };
 }
 
-// Protected write operation
+const cancelled = () => failure("CANCELLED", "The operation was cancelled.");
 
-export function draftCommunityAppeal(
-  input: unknown
-): DraftCommunityAppealResult {
-  // Step 1: Validate untrusted input.
+async function reviewAppeal(
+  appeal: Readonly<Appeal>,
+  context?: WebMCPExecutionContext
+): Promise<ConsentDecision> {
+  if (!context?.requestUserInteraction) {
+    return requestConsent(appeal, context?.signal);
+  }
 
-  const validation =
-    DraftCommunityAppealInputSchema.safeParse(
-      input
+  const controller = new AbortController();
+  const signal = context.signal
+    ? AbortSignal.any([controller.signal, context.signal])
+    : controller.signal;
+
+  if (signal.aborted) {
+    return "CANCELLED";
+  }
+
+  let decision: Promise<ConsentDecision> | undefined;
+  let cancelWait: () => void = () => {};
+  const cancellation = new Promise<ConsentDecision>((resolve) => {
+    cancelWait = () => resolve("CANCELLED");
+  });
+  signal.addEventListener("abort", cancelWait, { once: true });
+
+  try {
+    const interaction = context.requestUserInteraction(
+      () => (decision ??= requestConsent(appeal, signal))
     );
+    // Authorization comes from the modal's decision, independent of the wrapper's result.
+    return await Promise.race([
+      cancellation,
+      interaction.then(() => decision ?? "CANCELLED"),
+    ]);
+  } finally {
+    signal.removeEventListener("abort", cancelWait);
+    controller.abort();
+  }
+}
 
+export async function draftCommunityAppeal(
+  input: unknown,
+  context?: WebMCPExecutionContext
+): Promise<DraftCommunityAppealResult> {
+  const validation = DraftCommunityAppealInputSchema.safeParse(input);
   if (!validation.success) {
-    return {
-      success: false,
-      error: {
-        code: "INVALID_INPUT",
-
-        message: validation.error.issues
-          .map((issue) => {
-            const path =
-              issue.path.join(".") || "input";
-
-            return `${path}: ${issue.message}`;
-          })
-          .join("; "),
-      },
-    };
+    return failure(
+      "INVALID_INPUT",
+      validation.error.issues
+        .map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`)
+        .join("; ")
+    );
   }
 
   const { caseId } = validation.data;
-
-  // Step 2: Verify the ban case exists.
-
   if (caseId !== banCase.caseId) {
-    return {
-      success: false,
-      error: {
-        code: "CASE_NOT_FOUND",
-
-        message:
-          `Ban case ${caseId} was not found.`,
-      },
-    };
+    return failure("CASE_NOT_FOUND", `Ban case ${caseId} was not found.`);
   }
 
-  // Step 3: Request explicit user consent.
+  const signal = context?.signal;
+  if (signal?.aborted) {
+    return cancelled();
+  }
 
-  let approved: boolean;
-
+  let appeal: Readonly<Appeal>;
+  let decision: ConsentDecision;
   try {
-    approved = requestUserConsent(validation.data);
-  } catch {
-    return {
-      success: false,
-      error: {
-        code: "CONSENT_FAILED",
-        message:
-          "Unable to request user approval.",
-      },
-    };
-  }
-
-  // Step 4: Require explicit approval.
-
-  if (approved !== true) {
-    return {
-      success: false,
-      error: {
-        code: "CONSENT_DENIED",
-        message:
-          "The user declined to save the draft.",
-      },
-    };
-  }
-
-  // Step 5: Create and save the approved draft.
-
-  try {
-    const savedAppeal = saveAppeal({
+    appeal = Object.freeze({
       ...validation.data,
       appealId: `APPEAL-${crypto.randomUUID()}`,
       createdAt: new Date().toISOString(),
       status: "DRAFT",
     });
+    decision = await reviewAppeal(appeal, context);
+  } catch {
+    return signal?.aborted
+      ? cancelled()
+      : failure("CONSENT_FAILED", "User approval could not be completed.");
+  }
 
+  if (signal?.aborted || decision === "CANCELLED") {
+    return cancelled();
+  }
+
+  if (decision === "BUSY") {
+    return failure("CONSENT_BUSY", "Another consent request is pending.");
+  }
+
+  if (decision !== "APPROVED") {
+    return failure("CONSENT_DENIED", "The user declined to save the draft.");
+  }
+
+  try {
     return {
       success: true,
       data: {
-        appeal: savedAppeal,
-        message:
-          "Community appeal draft saved " +
-          "successfully.",
+        appeal: saveAppeal(appeal),
+        message: "Community appeal draft saved successfully.",
       },
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: "STORAGE_ERROR",
-        message:
-          "Unable to save the appeal draft.",
-      },
-    };
+    return failure("STORAGE_ERROR", "Unable to save the appeal draft.");
   }
 }
 
-// Tool definition for future WebMCP registration.
-
 export const draftCommunityAppealTool = {
   name: "draftCommunityAppeal",
-
   description:
     "Create a community appeal draft for a " +
     "specified ban case. Strict input validation " +
     "and explicit human approval are required " +
     "before saving the draft in this browser.",
-
   inputSchema: draftCommunityAppealInputSchema,
-
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
     idempotentHint: false,
   },
-
   execute: draftCommunityAppeal,
 };

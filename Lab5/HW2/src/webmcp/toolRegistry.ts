@@ -19,7 +19,9 @@ const tools = [
 export const webMCPTools: WebMCPTool[] = tools.map((tool) => ({
   ...tool,
   execute: async (input, context) => {
-    context?.signal?.throwIfAborted();
-    return JSON.stringify(tool.execute(input));
+    if (tool.name !== draftCommunityAppealTool.name) {
+      context?.signal?.throwIfAborted();
+    }
+    return JSON.stringify(await tool.execute(input, context));
   },
 }));

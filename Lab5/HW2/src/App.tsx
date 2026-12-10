@@ -4,6 +4,8 @@ import EvidenceDashboard from
 import ChatCopilot from
   "./components/ChatCopilot";
 
+import ConsentModal from "./components/ConsentModal";
+
 import WebMCPStatus from
   "./components/WebMCPStatus";
 
@@ -53,6 +55,8 @@ function App() {
 
         <ChatCopilot />
       </div>
+
+      <ConsentModal />
 
     </main>
   );

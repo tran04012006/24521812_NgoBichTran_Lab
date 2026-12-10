@@ -20,7 +20,7 @@
 - [x] Task 7: compareBanTimeline Tool
 - [x] Task 8: draftCommunityAppeal Tool
 - [x] Task 9: WebMCP Registration and Lifecycle
-- [ ] Task 10: Human-in-the-Loop Consent Gate
+- [x] Task 10: Human-in-the-Loop Consent Gate
 - [ ] Task 11: Prompt-Injection Defense
 - [ ] Task 12: Agent Discovery and Crawler Policy
 - [ ] Task 13: Integration and Testing
@@ -29,41 +29,41 @@
 
 ## Current Task
 
-### Task 9 — WebMCP Registration and Lifecycle
+### Task 10 — Human-in-the-Loop Consent Gate
 
 #### Objective
 
-Register all three mandatory tools through the
-WebMCP browser API and manage their React lifecycle.
+Implement asynchronous human authorization for all
+community appeal write operations.
 
 #### Implementation Steps
 
-1. Define WebMCP compatibility types.
-2. Detect native WebMCP browser support.
-3. Create a shared tool registry.
-4. Adapt tool execution results to the browser API.
-5. Implement registration using a React effect.
-6. Implement cleanup using AbortController.
-7. Support legacy unregisterTool where available.
-8. Prevent duplicate registrations.
-9. Implement unsupported-browser fallback.
-10. Display WebMCP registration status.
-11. Verify registration and cleanup.
-12. Verify production build and lint.
-13. Commit the changes.
+1. Implement a centralized consent manager.
+2. Create a React consent review modal.
+3. Display the exact appeal title and content.
+4. Convert the appeal tool to asynchronous execution.
+5. Integrate WebMCP user interaction where available.
+6. Support AbortSignal execution cancellation.
+7. Prevent concurrent consent requests.
+8. Update Chat Copilot for asynchronous responses.
+9. Integrate the consent modal into App.
+10. Verify approval, rejection and cancellation.
+11. Verify production build and lint.
+12. Commit the changes.
 
 #### Acceptance Criteria
 
-- All three tools can be registered in supported browsers.
-- Tools expose names, descriptions and JSON input schemas.
-- Read-only tools do not modify application state.
-- Appeal creation still requires user consent.
-- React StrictMode does not leave duplicate registrations.
-- Tools are cleaned up when the component unmounts.
+- All appeal writes require explicit human consent.
+- Users can review the exact data before approving.
+- Rejected requests do not modify stored appeals.
+- Cancelled requests do not modify stored appeals.
+- Concurrent requests cannot overwrite pending consent.
+- Approval is specific to one appeal request.
+- Browser agents cannot authorize writes through input fields.
+- Human and agent interfaces share the consent mechanism.
 - Unsupported browsers retain the human interface.
-- Registration errors are handled gracefully.
 - The production build succeeds.
 
 #### Git Commit
 
-feat: integrate WebMCP registration and lifecycle
+feat: implement asynchronous human-in-the-loop consent gate

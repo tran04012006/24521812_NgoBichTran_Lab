@@ -1,0 +1,135 @@
+.consent-dialog {
+  width: min(640px, calc(100% - 32px));
+  max-height: 90dvh;
+  padding: 24px;
+  color: #e2e8f0;
+  background: #111827;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  overflow-y: auto;
+}
+
+.consent-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.consent-header {
+  margin-bottom: 20px;
+}
+
+.consent-header h2 {
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+.consent-header p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.consent-details {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.consent-details > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.consent-details span {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.consent-details strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.consent-preview {
+  max-height: 300px;
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow-y: auto;
+}
+
+.consent-preview h3 {
+  margin-bottom: 16px;
+  color: #38bdf8;
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.consent-preview p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.consent-warning {
+  padding: 12px;
+  margin-bottom: 20px;
+  background: #422006;
+  color: #fcd34d;
+  border: 1px solid #854d0e;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.consent-actions button {
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.consent-reject {
+  color: #e2e8f0;
+  background: #1e293b;
+  border: 1px solid #475569;
+}
+
+.consent-reject:hover {
+  background: #334155;
+}
+
+.consent-approve {
+  color: #ffffff;
+  background: #166534;
+  border: 1px solid #15803d;
+}
+
+.consent-approve:hover {
+  background: #15803d;
+}
+
+@media (max-width: 600px) {
+  .consent-dialog {
+    padding: 18px;
+  }
+
+  .consent-actions button {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+}
