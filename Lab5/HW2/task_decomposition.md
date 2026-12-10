@@ -6,7 +6,7 @@ Follow the [project rules](PROJECT_RULES.md). The roadmap calls for 15 meaningfu
 
 - [x] Task 1 — Project Setup
 - [x] Task 2 — Prepare Evidence Data
-- [ ] Task 3 — Data Types and Validation Schemas
+- [x] Task 3 — Data Types and Validation Schemas
 - [ ] Task 4 — Evidence Dashboard
 - [ ] Task 5 — Chat Copilot Interface
 - [ ] Task 6 — `queryEvidenceTelemetry`
@@ -33,3 +33,24 @@ Follow the [project rules](PROJECT_RULES.md). The roadmap calls for 15 meaningfu
 2. Keep the evidence and player IDs consistent across the four files.
 3. Import the fixtures into the application and show a summary labeled as simulated.
 4. Verify the fixture relationships, timeline, and production build, then commit.
+
+## Task 3 — Data Types and Validation Schemas
+
+### Implementation
+
+1. Define strict Zod schemas for the four evidence datasets and three WebMCP tool inputs.
+2. Infer TypeScript types and generate JSON Schema input contracts from Zod.
+3. Validate imported evidence and check that evidence and player IDs match across datasets.
+4. Show validation status in the app and run seven input checks in development.
+5. Verify the production build and commit the changes.
+
+### Acceptance criteria
+
+- All four datasets pass validation and have matching evidence and player IDs.
+- All three tool input contracts reject unexpected properties.
+- The appeal contract rejects invalid IDs, blank or oversized fields, and short content.
+- All seven development checks pass and the production build succeeds.
+
+Commit message
+
+`feat: implement strict data and tool validation schemas`
