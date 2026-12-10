@@ -1,13 +1,11 @@
-import {
-  banCase,
-  handcam,
-} from "../data";
+import { banCase } from "../data";
 
 import {
   calculateTelemetryMetrics,
   calculateTimelineComparison,
 } from "./evidenceAnalysis";
 
+import { compareBanTimeline } from "../tools/compareBanTimeline";
 import { queryEvidenceTelemetry } from "../tools/queryEvidenceTelemetry";
 
 export type ChatRole = "user" | "assistant";
@@ -75,17 +73,33 @@ function generateTelemetryResponse(): string {
 }
 
 function generateTimelineResponse(): string {
-  const timeline = calculateTimelineComparison();
+  const result = compareBanTimeline({
+    evidenceId: banCase.evidenceId,
+  });
+
+  if (!result.success) {
+    return [
+      "TIMELINE COMPARISON FAILED",
+      "",
+      `Error: ${result.error.code}`,
+      result.error.message,
+    ].join("\n");
+  }
+
+  const data = result.data;
 
   const lines = [
     "BAN TIMELINE COMPARISON",
     "",
-    `Evidence ID: ${banCase.evidenceId}`,
-    `Handcam FPS: ${handcam.fps}`,
+    "Tool: compareBanTimeline",
+    `Evidence ID: ${data.evidenceId}`,
+    `Handcam FPS: ${data.handcamFps}`,
+    `Total frames: ${data.totalFrames}`,
+    `Matched events: ${data.matchedEventCount}/${data.eventCount}`,
     "",
   ];
 
-  for (const event of timeline) {
+  for (const event of data.events) {
     const eventName =
       event.eventType.replaceAll("_", " ");
 
@@ -93,26 +107,44 @@ function generateTimelineResponse(): string {
       event.serverTimestamp.slice(11, 23);
 
     const handcamTime =
-      event.handcamTimestamp?.slice(11, 23) ??
-      "N/A";
+      event.handcamTimestamp
+        ? `${event.handcamTimestamp.slice(11, 23)} UTC`
+        : "N/A";
 
     const difference =
       event.differenceMs === null
         ? "N/A"
-        : `${event.differenceMs > 0 ? "+" : ""}${event.differenceMs} ms`;
+        : `${
+            event.differenceMs > 0 ? "+" : ""
+          }${event.differenceMs} ms`;
 
     lines.push(
       eventName,
       `- Server: ${serverTime} UTC`,
-      `- Handcam: ${handcamTime} UTC`,
+      `- Handcam: ${handcamTime}`,
       `- Frame: ${event.frameNumber ?? "N/A"}`,
       `- Difference: ${difference}`,
       ""
     );
   }
 
+  const banDifference =
+    data.banDifferenceMs === null
+      ? "N/A"
+      : `${
+          data.banDifferenceMs > 0 ? "+" : ""
+        }${data.banDifferenceMs} ms`;
+
   lines.push(
-    "All timestamps come from simulated evidence."
+    "SUMMARY",
+    `Ban timestamp difference: ${banDifference}`,
+    "",
+    `Data source: ${
+      data.isSimulated
+        ? "Simulated evidence"
+        : "Recorded evidence"
+    }`,
+    "Operation: Read-only"
   );
 
   return lines.join("\n");
