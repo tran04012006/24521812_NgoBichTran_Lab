@@ -1,24 +1,25 @@
-# Task 1 — Project Initialization
+# Task 2 — Environment Configuration
 
 ## Objective
-Initialize the full-stack application using React 19 and Express 5.
+Configure secure environment variables for the full-stack
+real-time chat application.
 
 ## Subtasks
-- [x] Initialize the project structure.
-- [x] Configure React 19 and Vite.
-- [x] Initialize the Express 5 server.
-- [x] Create a backend health-check endpoint.
-- [x] Configure the Vite API proxy.
+- [x] Create .env.example.
+- [x] Create local .env.
 - [x] Configure .gitignore.
-- [x] Verify frontend and backend connectivity.
-- [x] Commit changes to Git.
+- [x] Configure environment variable loading.
+- [x] Separate frontend configuration from backend secrets.
+- [x] Verify environment variable loading.
+- [x] Verify that sensitive files are not tracked by Git.
+- [x] Commit changes.
 
 ## Acceptance Criteria
-- React 19 frontend runs successfully.
-- Express 5 backend runs successfully.
-- Frontend can communicate with the backend.
-- Project can be built successfully.
-- No sensitive files are tracked by Git.
+- Environment variables are loaded successfully.
+- .env.example documents all required variables.
+- .env is ignored by Git.
+- No secrets are hardcoded.
+- Frontend and backend continue working.
 
 ## Commit
-feat: initialize React 19 and Express 5 application
+feat: configure secure environment variables
