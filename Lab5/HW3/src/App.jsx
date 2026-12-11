@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { firebaseConfigured } from "./config/firebase.js";
-import { getIdToken, loginWithGoogle, logout, subscribeToAuth } from "./services/authService.js";
+import { getAuthenticatedUser } from "./services/apiService.js";
+import { loginWithGoogle, logout, subscribeToAuth } from "./services/authService.js";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -60,8 +61,8 @@ export default function App() {
   async function checkAuthentication() {
     setStatus("");
     try {
-      await getIdToken();
-      setStatus("Firebase ID token retrieved successfully");
+      const { user: verifiedUser } = await getAuthenticatedUser();
+      setStatus("Backend verified user: " + verifiedUser.name);
     } catch {
       setStatus("Authentication verification failed");
     }
@@ -73,7 +74,7 @@ export default function App() {
         <section className="auth-panel">
           <h1>Community Chat</h1>
           <p>Signed in as {user.displayName || user.email || "User"}</p>
-          <button type="button" onClick={checkAuthentication} disabled={busy}>Check Firebase ID Token</button>
+          <button type="button" onClick={checkAuthentication} disabled={busy}>Verify Backend Authentication</button>
           <p role="status">{status}</p>
           <button type="button" onClick={handleLogout} disabled={busy}>Sign out</button>
           {error && <p className="error" role="alert">{error}</p>}

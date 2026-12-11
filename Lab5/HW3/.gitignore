@@ -6,3 +6,8 @@ dist/
 !.env.example
 
 *.log
+
+# Firebase service account credentials
+*firebase-adminsdk*.json
+serviceAccountKey.json
+service-account.json

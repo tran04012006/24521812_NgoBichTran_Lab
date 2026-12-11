@@ -1,8 +1,10 @@
 import express from "express";
 
 import { connectDatabase, isDatabaseConnected } from "./config/database.js";
+import { initializeFirebaseAdmin } from "./config/firebaseAdmin.js";
 import Room from "./models/Room.js";
 import Message from "./models/Message.js";
+import authRoutes from "./routes/authRoutes.js";
 import { seedRooms } from "./seed/seedRooms.js";
 
 const app = express();
@@ -22,10 +24,14 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.use("/api/auth", authRoutes);
+
 
 async function startServer() {
-  let startupStage = "Database connection";
+  let startupStage = "Firebase Admin initialization";
   try {
+    initializeFirebaseAdmin();
+    startupStage = "Database connection";
     await connectDatabase();
     startupStage = "Database initialization";
     await Promise.all([Room.init(), Message.init()]);
