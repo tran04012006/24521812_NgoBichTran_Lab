@@ -1,9 +1,11 @@
 import express from "express";
 import mongoose from "mongoose";
+import { fileURLToPath } from "node:url";
 
 import { connectDatabase, isDatabaseConnected } from "./config/database.js";
 import { initializeFirebaseAdmin } from "./config/firebaseAdmin.js";
 import { initializePusher } from "./config/pusher.js";
+import { ROOM_IDS } from "./constants/rooms.js";
 import Room from "./models/Room.js";
 import Message from "./models/Message.js";
 import authRoutes from "./routes/authRoutes.js";
@@ -19,27 +21,37 @@ import { broadcastMessage } from "./services/pusherService.js";
 
 const app = express();
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT || 5000);
+const distPath = fileURLToPath(new URL("../dist/", import.meta.url));
 let server;
 let shuttingDown = false;
 let startupStage = "Firebase Admin initialization";
 
+app.disable("x-powered-by");
+
 app.get("/api/health", (req, res) => {
   const databaseConnected = isDatabaseConnected();
+  const changeStreams = getActiveStreamCount();
+  const ready = databaseConnected && changeStreams === ROOM_IDS.length && !shuttingDown;
 
-  return res.status(databaseConnected ? 200 : 503).json({
-    status: databaseConnected ? "ok" : "unavailable",
-    message: databaseConnected
+  return res.status(ready ? 200 : 503).json({
+    status: ready ? "ok" : "unavailable",
+    message: ready
       ? "Backend and database are running"
-      : "Database is disconnected",
+      : "Application is unavailable",
     database: databaseConnected ? "connected" : "disconnected",
-    changeStreams: getActiveStreamCount()
+    changeStreams
   });
 });
 
 app.use("/api/auth", authRoutes);
 app.use("/api/rooms", chatRoutes);
 app.use("/api/pusher", pusherRoutes);
+app.use("/api", (req, res) => {
+  return res.status(404).json({ error: "API endpoint not found" });
+});
+
+app.use(express.static(distPath));
 
 app.use((error, req, res, next) => {
   if (res.headersSent) {
@@ -141,10 +153,10 @@ async function startServer() {
 
   startupStage = "HTTP listener startup";
   await new Promise((resolve, reject) => {
-    server = app.listen(PORT, "127.0.0.1", (error) => error ? reject(error) : resolve());
+    server = app.listen(PORT, "0.0.0.0", (error) => error ? reject(error) : resolve());
   });
   if (!shuttingDown) {
-    console.log(`Server running at http://127.0.0.1:${PORT}`);
+    console.log(`Server running on port ${server.address().port}`);
   }
 }
 
