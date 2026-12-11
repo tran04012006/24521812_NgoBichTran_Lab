@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Chat from "./components/Chat.jsx";
 import { firebaseConfigured } from "./config/firebase.js";
 import { loginWithGoogle, logout, subscribeToAuth } from "./services/authService.js";
+import { disconnectPusher, retainPusherSession } from "./services/pusherService.js";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -15,11 +16,26 @@ export default function App() {
       return;
     }
 
-    return subscribeToAuth((currentUser) => {
+    let releaseSession;
+    const unsubscribe = subscribeToAuth((currentUser) => {
+      releaseSession?.();
+      releaseSession = undefined;
+
+      if (currentUser) {
+        releaseSession = retainPusherSession(currentUser.uid);
+      } else {
+        disconnectPusher();
+      }
+
       setUser(currentUser);
       setError("");
       setLoading(false);
     });
+
+    return () => {
+      unsubscribe();
+      releaseSession?.();
+    };
   }, []);
 
   async function handleLogin() {
