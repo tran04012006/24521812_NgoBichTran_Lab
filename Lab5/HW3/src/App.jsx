@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
+import Chat from "./components/Chat.jsx";
 import { firebaseConfigured } from "./config/firebase.js";
-import { getAuthenticatedUser } from "./services/apiService.js";
 import { loginWithGoogle, logout, subscribeToAuth } from "./services/authService.js";
 
 export default function App() {
@@ -9,7 +9,6 @@ export default function App() {
   const [loading, setLoading] = useState(firebaseConfigured);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
 
   useEffect(() => {
     if (!firebaseConfigured) {
@@ -19,7 +18,6 @@ export default function App() {
     return subscribeToAuth((currentUser) => {
       setUser(currentUser);
       setError("");
-      setStatus("");
       setLoading(false);
     });
   }, []);
@@ -52,40 +50,27 @@ export default function App() {
 
   if (loading) {
     return (
-      <main className="container">
+      <main className="login-container">
         <p role="status">Checking authentication...</p>
       </main>
     );
   }
 
-  async function checkAuthentication() {
-    setStatus("");
-    try {
-      const { user: verifiedUser } = await getAuthenticatedUser();
-      setStatus("Backend verified user: " + verifiedUser.name);
-    } catch {
-      setStatus("Authentication verification failed");
-    }
-  }
-
   if (user) {
     return (
-      <main className="container">
-        <section className="auth-panel">
-          <h1>Community Chat</h1>
-          <p>Signed in as {user.displayName || user.email || "User"}</p>
-          <button type="button" onClick={checkAuthentication} disabled={busy}>Verify Backend Authentication</button>
-          <p role="status">{status}</p>
-          <button type="button" onClick={handleLogout} disabled={busy}>Sign out</button>
-          {error && <p className="error" role="alert">{error}</p>}
-        </section>
-      </main>
+      <Chat
+        key={user.uid}
+        user={user}
+        onLogout={handleLogout}
+        logoutBusy={busy}
+        logoutError={error}
+      />
     );
   }
 
   return (
-    <main className="container">
-      <section className="auth-panel" aria-labelledby="login-heading" aria-busy={busy}>
+    <main className="login-container">
+      <section className="login-panel" aria-labelledby="login-heading" aria-busy={busy}>
         <h1 id="login-heading">Community Chat</h1>
         <p>Sign in with Google to join the community discussion.</p>
         {!firebaseConfigured && (
