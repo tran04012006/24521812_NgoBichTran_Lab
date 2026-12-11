@@ -29,3 +29,27 @@ export async function authenticatedFetch(url, options = {}) {
 export function getAuthenticatedUser() {
   return authenticatedFetch("/api/auth/me");
 }
+
+export async function getRooms() {
+  const { rooms } = await authenticatedFetch("/api/rooms");
+  return rooms;
+}
+
+export async function getMessages(roomId) {
+  const { messages } = await authenticatedFetch(
+    `/api/rooms/${encodeURIComponent(roomId)}/messages`
+  );
+  return messages;
+}
+
+export async function sendMessage(roomId, text) {
+  const { message } = await authenticatedFetch(
+    `/api/rooms/${encodeURIComponent(roomId)}/messages`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    }
+  );
+  return message;
+}

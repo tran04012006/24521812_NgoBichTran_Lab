@@ -5,12 +5,11 @@ import { initializeFirebaseAdmin } from "./config/firebaseAdmin.js";
 import Room from "./models/Room.js";
 import Message from "./models/Message.js";
 import authRoutes from "./routes/authRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
 import { seedRooms } from "./seed/seedRooms.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-
-app.use(express.json());
 
 app.get("/api/health", (req, res) => {
   const databaseConnected = isDatabaseConnected();
@@ -25,6 +24,29 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/rooms", chatRoutes);
+
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Invalid JSON request body" });
+  }
+
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ error: "Request body is too large" });
+  }
+
+  if (error instanceof URIError && error.status === 400) {
+    return res.status(400).json({ error: "Invalid request path" });
+  }
+
+  console.error("API error:", error.name);
+  return res.status(500).json({ error: "Internal server error" });
+});
 
 
 async function startServer() {
