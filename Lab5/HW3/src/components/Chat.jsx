@@ -1,137 +1,382 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState
+} from "react";
 
-import { getMessages, getRooms, sendMessage } from "../services/apiService.js";
+import {
+  getRooms,
+  getMessages,
+  sendMessage
+} from "../services/apiService.js";
+
+import {
+  subscribeToRoom
+} from "../services/pusherService.js";
 
 const MAX_MESSAGE_LENGTH = 2000;
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
-  hour: "2-digit",
-  minute: "2-digit"
-});
 
-function RoomConversation({ room, user, sending, setSending, logoutBusy }) {
-  const roomId = room._id;
+function formatTime(timestamp) {
+  return new Date(timestamp).toLocaleTimeString(
+    [],
+    {
+      hour: "2-digit",
+      minute: "2-digit"
+    }
+  );
+}
+
+// Merge REST API messages and Pusher events.
+// Use MongoDB _id to prevent duplicate messages.
+function mergeMessages(current, incoming) {
+  const messages = new Map();
+
+  for (const message of current) {
+    messages.set(message._id, message);
+  }
+
+  for (const message of incoming) {
+    messages.set(message._id, message);
+  }
+
+  return [...messages.values()].sort(
+    (first, second) => {
+      const difference =
+        new Date(first.createdAt).getTime() -
+        new Date(second.createdAt).getTime();
+
+      if (difference !== 0) {
+        return difference;
+      }
+
+      return first._id.localeCompare(
+        second._id
+      );
+    }
+  );
+}
+
+function RoomConversation({
+  room,
+  user,
+  sending,
+  setSending
+}) {
   const [messages, setMessages] = useState([]);
-  const [text, setText] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [sendError, setSendError] = useState("");
-  const messageListRef = useRef(null);
-  const submissionPending = useRef(false);
-  const composerDisabled = sending || logoutBusy || loading || Boolean(loadError);
-  const trimmedText = text.trim();
-  const canSend = !composerDisabled && trimmedText.length > 0
-    && trimmedText.length <= MAX_MESSAGE_LENGTH;
 
+  const [text, setText] = useState("");
+
+  const [loading, setLoading] = useState(true);
+
+  const [loadError, setLoadError] =
+    useState("");
+
+  const [sendError, setSendError] =
+    useState("");
+
+  const [connectionStatus, setConnectionStatus] =
+    useState("Connecting...");
+
+  const messagesEndRef = useRef(null);
+
+  const sendingRef = useRef(false);
+
+  // Load message history and subscribe to real-time events.
   useEffect(() => {
     let active = true;
 
+    let latestRequest = 0;
+
+    let unsubscribe = null;
+
     async function loadMessages() {
+      const requestId = ++latestRequest;
+
       try {
-        const history = await getMessages(roomId);
-        if (active) {
-          setMessages(history);
+        const data = await getMessages(
+          room._id
+        );
+
+        if (
+          !active ||
+          requestId !== latestRequest
+        ) {
+          return;
         }
+
+        setMessages((previousMessages) =>
+          mergeMessages(
+            previousMessages,
+            data
+          )
+        );
+
+        setLoadError("");
       } catch (error) {
-        if (active) {
+        if (
+          active &&
+          requestId === latestRequest
+        ) {
           setLoadError(error.message);
         }
       } finally {
-        if (active) {
+        if (
+          active &&
+          requestId === latestRequest
+        ) {
           setLoading(false);
         }
       }
     }
 
-    loadMessages();
+    function handleIncomingMessage(message) {
+      if (
+        !active ||
+        message.roomId !== room._id
+      ) {
+        return;
+      }
+
+      setMessages((previousMessages) =>
+        mergeMessages(
+          previousMessages,
+          [message]
+        )
+      );
+    }
+
+    function handleStatus(status) {
+      if (active) {
+        setConnectionStatus(status);
+      }
+    }
+
+    // Load existing messages immediately.
+    void loadMessages();
+
+    try {
+      unsubscribe = subscribeToRoom(
+        room._id,
+        {
+          onMessage: handleIncomingMessage,
+
+          onSubscribed: () => {
+            // Synchronize message history again
+            // after successful subscription.
+            if (active) {
+              void loadMessages();
+            }
+          },
+
+          onStatus: handleStatus
+        }
+      );
+    } catch {
+      if (active) {
+        setConnectionStatus(
+          "Real-time connection unavailable"
+        );
+      }
+    }
+
     return () => {
       active = false;
-    };
-  }, [roomId]);
 
+      unsubscribe?.();
+    };
+  }, [room._id]);
+
+  // Scroll to the latest message.
   useEffect(() => {
-    const list = messageListRef.current;
-    list.scrollTop = list.scrollHeight;
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "instant",
+      block: "end"
+    });
   }, [messages, loading]);
 
-  async function handleSubmit(event) {
+  async function handleSendMessage(event) {
     event.preventDefault();
 
-    if (!canSend || submissionPending.current) {
+    const trimmedText = text.trim();
+
+    if (
+      !trimmedText ||
+      trimmedText.length > MAX_MESSAGE_LENGTH ||
+      sending ||
+      sendingRef.current ||
+      loading ||
+      loadError
+    ) {
       return;
     }
 
-    submissionPending.current = true;
+    sendingRef.current = true;
+
     setSending(true);
+
     setSendError("");
 
     try {
-      const message = await sendMessage(roomId, trimmedText);
-      setMessages((history) =>
-        history.some((item) => item._id === message._id) ? history : [...history, message]
+      const message = await sendMessage(
+        room._id,
+        trimmedText
       );
+
+      setMessages((previousMessages) =>
+        mergeMessages(
+          previousMessages,
+          [message]
+        )
+      );
+
       setText("");
     } catch (error) {
       setSendError(error.message);
     } finally {
-      submissionPending.current = false;
+      sendingRef.current = false;
+
       setSending(false);
     }
   }
 
   return (
-    <section className="chat-content" aria-labelledby="room-heading">
+    <section
+      className="chat-content"
+      aria-labelledby="room-heading"
+    >
       <header className="room-header">
-        <h2 id="room-heading">{room.name}</h2>
+        <h2 id="room-heading">
+          {room.name}
+        </h2>
+
         <p>{room.description}</p>
-        {roomId === "community-appeal" && <p>#JusticeForHimassTanVuu</p>}
+
+        {room._id === "community-appeal" && (
+          <p>#JusticeForHimassTanVuu</p>
+        )}
+
+        <p role="status">
+          Real-time: {connectionStatus}
+        </p>
       </header>
 
       <div
-        ref={messageListRef}
         className="message-list"
         role="log"
         aria-label={`${room.name} messages`}
+        aria-live="polite"
         aria-busy={loading}
-        tabIndex={0}
       >
-        {loading && <p className="empty-state" role="status">Loading messages...</p>}
-        {loadError && <p className="error" role="alert">{loadError}</p>}
-        {!loading && !loadError && messages.length === 0 && (
-          <p className="empty-state">No messages yet. Start the conversation!</p>
+        {loading && (
+          <p
+            className="empty-state"
+            role="status"
+          >
+            Loading messages...
+          </p>
         )}
 
+        {loadError && (
+          <p
+            className="error"
+            role="alert"
+          >
+            {loadError}
+          </p>
+        )}
+
+        {!loading &&
+          !loadError &&
+          messages.length === 0 && (
+            <p className="empty-state">
+              No messages yet. Start the
+              conversation!
+            </p>
+          )}
+
         {messages.map((message) => {
-          const ownMessage = message.senderUid === user.uid;
+          const isOwnMessage =
+            message.senderUid === user.uid;
 
           return (
-            <article key={message._id} className={ownMessage ? "message own-message" : "message"}>
+            <article
+              key={message._id}
+              className={`message ${
+                isOwnMessage
+                  ? "own-message"
+                  : ""
+              }`}
+            >
               <div className="message-meta">
-                <strong>{ownMessage ? "You" : message.senderName}</strong>
+                <strong>
+                  {isOwnMessage
+                    ? "You"
+                    : message.senderName}
+                </strong>
+
                 <time dateTime={message.createdAt}>
-                  {timeFormatter.format(new Date(message.createdAt))}
+                  {formatTime(
+                    message.createdAt
+                  )}
                 </time>
               </div>
-              <div className="message-bubble">{message.text}</div>
+
+              <div className="message-bubble">
+                {message.text}
+              </div>
             </article>
           );
         })}
+
+        <div ref={messagesEndRef} />
       </div>
 
-      {sendError && <p className="error composer-error" role="alert">{sendError}</p>}
+      {sendError && (
+        <p
+          className="error composer-error"
+          role="alert"
+        >
+          {sendError}
+        </p>
+      )}
 
-      <form className="message-form" onSubmit={handleSubmit}>
-        <label className="sr-only" htmlFor="message-input">Message</label>
+      <form
+        className="message-form"
+        onSubmit={handleSendMessage}
+      >
+        <label
+          className="sr-only"
+          htmlFor="message-input"
+        >
+          Message
+        </label>
+
         <input
           id="message-input"
           type="text"
           placeholder="Type a message..."
           value={text}
           maxLength={MAX_MESSAGE_LENGTH}
-          onChange={(event) => setText(event.target.value)}
-          disabled={composerDisabled}
+          onChange={(event) =>
+            setText(event.target.value)
+          }
+          disabled={
+            sending ||
+            loading ||
+            Boolean(loadError)
+          }
           autoComplete="off"
         />
-        <button type="submit" disabled={!canSend}>
+
+        <button
+          type="submit"
+          disabled={
+            sending ||
+            loading ||
+            Boolean(loadError) ||
+            !text.trim()
+          }
+        >
           {sending ? "Sending..." : "Send"}
         </button>
       </form>
@@ -139,22 +384,41 @@ function RoomConversation({ room, user, sending, setSending, logoutBusy }) {
   );
 }
 
-export default function Chat({ user, onLogout, logoutBusy, logoutError }) {
+export default function Chat({
+  user,
+  onLogout,
+  logoutBusy,
+  logoutError
+}) {
   const [rooms, setRooms] = useState([]);
-  const [selectedRoomId, setSelectedRoomId] = useState("");
+
+  const [selectedRoomId, setSelectedRoomId] =
+    useState("");
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
+
   const [sending, setSending] = useState(false);
 
+  // Retrieve available chat rooms.
   useEffect(() => {
     let active = true;
 
     async function loadRooms() {
       try {
-        const availableRooms = await getRooms();
-        if (active) {
-          setRooms(availableRooms);
-          setSelectedRoomId(availableRooms[0]?._id ?? "");
+        const data = await getRooms();
+
+        if (!active) {
+          return;
+        }
+
+        setRooms(data);
+
+        if (data.length > 0) {
+          setSelectedRoomId(
+            data[0]._id
+          );
         }
       } catch (error) {
         if (active) {
@@ -168,50 +432,90 @@ export default function Chat({ user, onLogout, logoutBusy, logoutError }) {
     }
 
     loadRooms();
+
     return () => {
       active = false;
     };
   }, []);
 
-  const selectedRoom = rooms.find((room) => room._id === selectedRoomId);
+  const selectedRoom = rooms.find(
+    (room) => room._id === selectedRoomId
+  );
 
   return (
     <main className="chat-app">
       <header className="app-header">
         <div className="app-heading">
           <h1>Community Chat</h1>
-          <p>Signed in as {user.displayName || user.email || "User"}</p>
+
+          <p>
+            Signed in as{" "}
+            {user.displayName ||
+              user.email ||
+              "User"}
+          </p>
         </div>
-        <button type="button" onClick={onLogout} disabled={logoutBusy || sending}>
-          {logoutBusy ? "Signing out..." : "Sign out"}
+
+        <button
+          type="button"
+          onClick={onLogout}
+          disabled={logoutBusy || sending}
+        >
+          {logoutBusy
+            ? "Signing out..."
+            : "Sign out"}
         </button>
       </header>
 
-      {logoutError && <p className="error composer-error" role="alert">{logoutError}</p>}
+      {logoutError && (
+        <p
+          className="error"
+          role="alert"
+        >
+          {logoutError}
+        </p>
+      )}
 
       <div className="chat-layout">
         <aside className="room-sidebar">
           <h2>Chat rooms</h2>
-          {loading && <p role="status">Loading rooms...</p>}
-          {error && <p className="error" role="alert">{error}</p>}
+
+          {loading && (
+            <p role="status">
+              Loading rooms...
+            </p>
+          )}
+
+          {error && (
+            <p
+              className="error"
+              role="alert"
+            >
+              {error}
+            </p>
+          )}
 
           <nav aria-label="Chat rooms">
-            {rooms.map((room) => {
-              const selected = room._id === selectedRoomId;
-
-              return (
-                <button
-                  key={room._id}
-                  type="button"
-                  className={selected ? "room-button active-room" : "room-button"}
-                  aria-pressed={selected}
-                  disabled={sending || logoutBusy}
-                  onClick={() => setSelectedRoomId(room._id)}
-                >
-                  {room.name}
-                </button>
-              );
-            })}
+            {rooms.map((room) => (
+              <button
+                key={room._id}
+                type="button"
+                className={`room-button ${
+                  selectedRoomId === room._id
+                    ? "active-room"
+                    : ""
+                }`}
+                aria-pressed={
+                  selectedRoomId === room._id
+                }
+                disabled={sending || logoutBusy}
+                onClick={() =>
+                  setSelectedRoomId(room._id)
+                }
+              >
+                # {room.name}
+              </button>
+            ))}
           </nav>
         </aside>
 
@@ -222,11 +526,14 @@ export default function Chat({ user, onLogout, logoutBusy, logoutError }) {
             user={user}
             sending={sending}
             setSending={setSending}
-            logoutBusy={logoutBusy}
           />
         ) : (
           <section className="chat-content">
-            {!loading && !error && <p className="empty-state">No chat rooms available.</p>}
+            <p className="empty-state">
+              {loading
+                ? "Loading chat..."
+                : "No chat room selected"}
+            </p>
           </section>
         )}
       </div>

@@ -3,16 +3,19 @@ import mongoose from "mongoose";
 
 import { connectDatabase, isDatabaseConnected } from "./config/database.js";
 import { initializeFirebaseAdmin } from "./config/firebaseAdmin.js";
+import { initializePusher } from "./config/pusher.js";
 import Room from "./models/Room.js";
 import Message from "./models/Message.js";
 import authRoutes from "./routes/authRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
+import pusherRoutes from "./routes/pusherRoutes.js";
 import { seedRooms } from "./seed/seedRooms.js";
 import {
   getActiveStreamCount,
   startChangeStreams,
   stopChangeStreams
 } from "./services/changeStreamService.js";
+import { broadcastMessage } from "./services/pusherService.js";
 
 const app = express();
 
@@ -36,6 +39,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/rooms", chatRoutes);
+app.use("/api/pusher", pusherRoutes);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) {
@@ -108,6 +112,9 @@ async function shutdown(reason, exitCode = 0) {
 async function startServer() {
   initializeFirebaseAdmin();
 
+  startupStage = "Pusher initialization";
+  initializePusher();
+
   startupStage = "Database connection";
   await connectDatabase();
   if (shuttingDown) {
@@ -125,7 +132,7 @@ async function startServer() {
   }
 
   startupStage = "Change Stream initialization";
-  await startChangeStreams(undefined, () => {
+  await startChangeStreams(broadcastMessage, () => {
     void shutdown("Change Stream failure", 1);
   });
   if (shuttingDown) {
