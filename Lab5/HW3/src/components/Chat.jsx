@@ -384,41 +384,24 @@ function RoomConversation({
   );
 }
 
-export default function Chat({
-  user,
-  onLogout,
-  logoutBusy,
-  logoutError
-}) {
+export default function Chat({ user, onLogout, logoutBusy, logoutError }) {
   const [rooms, setRooms] = useState([]);
-
-  const [selectedRoomId, setSelectedRoomId] =
-    useState("");
-
+  const [selectedRoomId, setSelectedRoomId] = useState("");
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
-
   const [sending, setSending] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerToggleRef = useRef(null);
 
-  // Retrieve available chat rooms.
   useEffect(() => {
     let active = true;
 
     async function loadRooms() {
       try {
-        const data = await getRooms();
-
-        if (!active) {
-          return;
-        }
-
-        setRooms(data);
-
-        if (data.length > 0) {
-          setSelectedRoomId(
-            data[0]._id
-          );
+        const availableRooms = await getRooms();
+        if (active) {
+          setRooms(availableRooms);
+          setSelectedRoomId(availableRooms[0]?._id ?? "");
         }
       } catch (error) {
         if (active) {
@@ -432,90 +415,91 @@ export default function Chat({
     }
 
     loadRooms();
-
     return () => {
       active = false;
     };
   }, []);
 
-  const selectedRoom = rooms.find(
-    (room) => room._id === selectedRoomId
-  );
+  const selectedRoom = rooms.find((room) => room._id === selectedRoomId);
+
+  function isDrawerToggleVisible() {
+    return Boolean(drawerToggleRef.current?.getClientRects().length);
+  }
+
+  function closeDrawer() {
+    if (isDrawerToggleVisible()) {
+      drawerToggleRef.current.focus({ preventScroll: true });
+    }
+    setDrawerOpen(false);
+  }
+
+  function handleSelectRoom(roomId) {
+    if (sending || logoutBusy) {
+      return;
+    }
+
+    setSelectedRoomId(roomId);
+    closeDrawer();
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === "Escape" && drawerOpen && isDrawerToggleVisible()) {
+      event.preventDefault();
+      closeDrawer();
+    }
+  }
 
   return (
-    <main className="chat-app">
+    <main className="chat-app" onKeyDown={handleKeyDown}>
       <header className="app-header">
         <div className="app-heading">
           <h1>Community Chat</h1>
-
-          <p>
-            Signed in as{" "}
-            {user.displayName ||
-              user.email ||
-              "User"}
-          </p>
+          <p>Signed in as {user.displayName || user.email || "User"}</p>
         </div>
-
         <button
+          ref={drawerToggleRef}
           type="button"
-          onClick={onLogout}
-          disabled={logoutBusy || sending}
+          className="drawer-toggle"
+          aria-expanded={drawerOpen}
+          aria-controls="room-drawer"
+          onClick={() => setDrawerOpen((open) => !open)}
         >
-          {logoutBusy
-            ? "Signing out..."
-            : "Sign out"}
+          {drawerOpen ? "Close rooms" : "Rooms"}
+        </button>
+        <button type="button" className="logout-button" onClick={onLogout} disabled={logoutBusy || sending}>
+          {logoutBusy ? "Signing out..." : "Sign out"}
         </button>
       </header>
 
-      {logoutError && (
-        <p
-          className="error"
-          role="alert"
-        >
-          {logoutError}
-        </p>
-      )}
+      {logoutError && <p className="error composer-error" role="alert">{logoutError}</p>}
 
       <div className="chat-layout">
-        <aside className="room-sidebar">
-          <h2>Chat rooms</h2>
-
-          {loading && (
-            <p role="status">
-              Loading rooms...
-            </p>
-          )}
-
-          {error && (
-            <p
-              className="error"
-              role="alert"
-            >
-              {error}
-            </p>
-          )}
+        <aside
+          id="room-drawer"
+          className={drawerOpen ? "room-sidebar drawer-open" : "room-sidebar"}
+          aria-labelledby="drawer-heading"
+        >
+          <h2 id="drawer-heading">Chat rooms</h2>
+          {loading && <p role="status">Loading rooms...</p>}
+          {error && <p className="error" role="alert">{error}</p>}
 
           <nav aria-label="Chat rooms">
-            {rooms.map((room) => (
-              <button
-                key={room._id}
-                type="button"
-                className={`room-button ${
-                  selectedRoomId === room._id
-                    ? "active-room"
-                    : ""
-                }`}
-                aria-pressed={
-                  selectedRoomId === room._id
-                }
-                disabled={sending || logoutBusy}
-                onClick={() =>
-                  setSelectedRoomId(room._id)
-                }
-              >
-                # {room.name}
-              </button>
-            ))}
+            {rooms.map((room) => {
+              const selected = room._id === selectedRoomId;
+
+              return (
+                <button
+                  key={room._id}
+                  type="button"
+                  className={selected ? "room-button active-room" : "room-button"}
+                  aria-pressed={selected}
+                  disabled={sending || logoutBusy}
+                  onClick={() => handleSelectRoom(room._id)}
+                >
+                  {room.name}
+                </button>
+              );
+            })}
           </nav>
         </aside>
 
@@ -526,14 +510,11 @@ export default function Chat({
             user={user}
             sending={sending}
             setSending={setSending}
+            logoutBusy={logoutBusy}
           />
         ) : (
           <section className="chat-content">
-            <p className="empty-state">
-              {loading
-                ? "Loading chat..."
-                : "No chat room selected"}
-            </p>
+            {!loading && !error && <p className="empty-state">No chat rooms available.</p>}
           </section>
         )}
       </div>

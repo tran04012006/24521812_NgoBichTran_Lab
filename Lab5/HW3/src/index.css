@@ -50,7 +50,9 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-/* Login */
+/* ==============================
+   LOGIN
+   ============================== */
 
 .login-container {
   min-height: 100dvh;
@@ -85,10 +87,18 @@ input:focus-visible {
   margin-top: 16px;
 }
 
-/* Main application */
+/* ==============================
+   MAIN APPLICATION
+   ============================== */
 
 .chat-app {
+  width: 100%;
   height: 100dvh;
+
+  /* Named CSS query container */
+  container-name: chat;
+  container-type: inline-size;
+
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -124,7 +134,19 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
-/* Chat layout */
+/* Hidden on desktop */
+.drawer-toggle {
+  display: none;
+}
+
+.drawer-toggle span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ==============================
+   DESKTOP CHAT LAYOUT
+   ============================== */
 
 .chat-layout {
   display: grid;
@@ -133,7 +155,9 @@ input:focus-visible {
   min-height: 0;
 }
 
-/* Room sidebar */
+/* ==============================
+   ROOM SIDEBAR
+   ============================== */
 
 .room-sidebar {
   padding: 20px 12px;
@@ -180,7 +204,9 @@ input:focus-visible {
   color: #ffffff;
 }
 
-/* Conversation */
+/* ==============================
+   CONVERSATION
+   ============================== */
 
 .chat-content {
   display: flex;
@@ -211,7 +237,9 @@ input:focus-visible {
   margin-bottom: 0;
 }
 
-/* Messages */
+/* ==============================
+   MESSAGES
+   ============================== */
 
 .message-list {
   flex: 1;
@@ -261,7 +289,9 @@ input:focus-visible {
   border-radius: 12px 12px 2px 12px;
 }
 
-/* Message composer */
+/* ==============================
+   MESSAGE COMPOSER
+   ============================== */
 
 .message-form {
   display: flex;
@@ -291,7 +321,9 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
-/* Status and accessibility */
+/* ==============================
+   STATUS AND ACCESSIBILITY
+   ============================== */
 
 .empty-state {
   padding: 24px 12px;
@@ -321,19 +353,63 @@ input:focus-visible {
   border: 0;
 }
 
-/* Temporary narrow-screen layout.
-   Adaptive drawer will be implemented in Task 12. */
+/* ==============================
+   TASK 12: ADAPTIVE DRAWER
 
-@media (max-width: 600px) {
-  .chat-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+   Container query breakpoint:
+   600px
+   ============================== */
+
+@container chat (max-width: 600px) {
+  .app-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
   }
 
+  .app-heading {
+    grid-column: 1 / -1;
+  }
+
+  .app-header h1 {
+    font-size: 20px;
+  }
+
+  /* Show the drawer toggle on narrow containers. */
+  .drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    justify-self: start;
+  }
+
+  .logout-button {
+    justify-self: end;
+  }
+
+  /* Change from two columns to vertical layout. */
+  .chat-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Drawer is closed by default. */
   .room-sidebar {
-    padding: 10px 12px;
+    display: none;
+    width: 100%;
+    max-height: 38dvh;
+    flex-shrink: 0;
+    padding: 12px;
     border-right: none;
     border-bottom: 1px solid #cbd5e1;
+    overflow-y: auto;
+  }
+
+  /* Show the drawer when opened. */
+  .room-sidebar.drawer-open {
+    display: block;
   }
 
   .room-sidebar h2 {
@@ -341,16 +417,14 @@ input:focus-visible {
   }
 
   .room-sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
-  .app-header {
-    padding: 12px;
-  }
-
-  .app-header h1 {
-    font-size: 20px;
+  .chat-content {
+    flex: 1;
+    min-height: 0;
   }
 
   .room-header,
@@ -359,11 +433,23 @@ input:focus-visible {
     padding: 12px;
   }
 
+  .room-header h2 {
+    font-size: 18px;
+  }
+
   .message-bubble {
     max-width: 90%;
   }
 
   .message-form {
     gap: 8px;
+  }
+
+  .message-form button {
+    padding: 12px;
+  }
+
+  .composer-error {
+    margin: 8px 12px;
   }
 }
