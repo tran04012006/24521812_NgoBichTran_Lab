@@ -1,41 +1,100 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { firebaseConfigured } from "./config/firebase.js";
+import { getIdToken, loginWithGoogle, logout, subscribeToAuth } from "./services/authService.js";
 
 export default function App() {
-  const [status, setStatus] = useState(
-    "Not connected"
-  );
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(firebaseConfigured);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
 
-  async function checkBackend() {
-    try {
-      const response = await fetch("/api/health");
-
-      if (!response.ok) {
-        throw new Error("Connection failed");
-      }
-
-      const data = await response.json();
-
-      setStatus(data.message);
-    } catch {
-      setStatus("Backend connection failed");
+  useEffect(() => {
+    if (!firebaseConfigured) {
+      return;
     }
+
+    return subscribeToAuth((currentUser) => {
+      setUser(currentUser);
+      setError("");
+      setStatus("");
+      setLoading(false);
+    });
+  }, []);
+
+  async function handleLogin() {
+    setError("");
+    setBusy(true);
+
+    try {
+      await loginWithGoogle();
+    } catch (error) {
+      setError(`Google sign-in failed: ${error?.code || "Unknown error"}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    setError("");
+    setBusy(true);
+
+    try {
+      await logout();
+    } catch {
+      setError("Sign-out failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="container">
+        <p role="status">Checking authentication...</p>
+      </main>
+    );
+  }
+
+  async function checkAuthentication() {
+    setStatus("");
+    try {
+      await getIdToken();
+      setStatus("Firebase ID token retrieved successfully");
+    } catch {
+      setStatus("Authentication verification failed");
+    }
+  }
+
+  if (user) {
+    return (
+      <main className="container">
+        <section className="auth-panel">
+          <h1>Community Chat</h1>
+          <p>Signed in as {user.displayName || user.email || "User"}</p>
+          <button type="button" onClick={checkAuthentication} disabled={busy}>Check Firebase ID Token</button>
+          <p role="status">{status}</p>
+          <button type="button" onClick={handleLogout} disabled={busy}>Sign out</button>
+          {error && <p className="error" role="alert">{error}</p>}
+        </section>
+      </main>
+    );
   }
 
   return (
     <main className="container">
-      <h1>Community Appeal Hub</h1>
-
-      <p>Homework 3 — Multi-Room Real-Time Chat</p>
-
-      <p>React 19 + Express 5</p>
-
-      <button onClick={checkBackend}>
-        Check Backend Connection
-      </button>
-
-      <p role="status">
-        Status: {status}
-      </p>
+      <section className="auth-panel" aria-labelledby="login-heading" aria-busy={busy}>
+        <h1 id="login-heading">Community Chat</h1>
+        <p>Sign in with Google to join the community discussion.</p>
+        {!firebaseConfigured && (
+          <p>Set the Firebase client values in .env to enable sign-in.</p>
+        )}
+        <button type="button" onClick={handleLogin} disabled={busy || !firebaseConfigured}>
+          {busy ? "Signing in..." : "Sign in with Google"}
+        </button>
+        {error && <p className="error" role="alert">{error}</p>}
+      </section>
     </main>
   );
 }
