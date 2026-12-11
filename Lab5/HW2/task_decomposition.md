@@ -24,62 +24,44 @@
 - [x] Task 11: Prompt-Injection Defense
 - [x] Task 12: Agent Discovery and Crawler Policy
 - [x] Task 13: Integration and Testing
-- [ ] Task 14: Two-Column Contract Specification
+- [x] Task 14: Two-Column Contract Specification
 - [ ] Task 15: Final Submission
 
 ## Current Task
 
-### Task 13 — Integration and Testing
+### Task 14 — Two-Column Contract Specification
 
 #### Objective
 
-Verify the correctness, security and integration
-of the complete WebMCP application.
+Document the human and agent interfaces using
+a formal two-column contract specification.
 
 #### Implementation Steps
 
-1. Create an automated integration test module.
-2. Test all evidence datasets.
-3. Test telemetry calculations.
-4. Test timeline comparisons.
-5. Test strict tool input validation.
-6. Test prompt-injection defenses.
-7. Test consent cancellation and concurrency.
-8. Verify that unauthorized requests cannot save appeals.
-9. Verify WebMCP registration and lifecycle manually.
-10. Verify human approval and rejection manually.
-11. Verify agent discovery files.
-12. Verify the production build and lint.
-13. Record actual test results.
-14. Commit the changes.
+1. Create the documentation directory.
+2. Document the dual-interface architecture.
+3. Define the three WebMCP tool contracts.
+4. Document typed inputs and outputs.
+5. Document read-only and write permissions.
+6. Document human-in-the-loop consent.
+7. Document prompt-injection boundaries.
+8. Document registration and lifecycle behavior.
+9. Document agent discovery and crawler policies.
+10. Document error handling and acceptance criteria.
+11. Review consistency with the source code.
+12. Commit the documentation.
 
 #### Acceptance Criteria
 
-- All automated integration tests pass.
-- Read-only tools do not modify evidence.
-- Invalid and malicious requests are rejected.
-- No unauthorized appeal drafts are saved.
-- Human approval creates exactly one draft.
-- Human rejection does not modify storage.
-- All three tools register in a supported browser.
-- Lifecycle cleanup removes registered tools.
-- Unsupported browsers retain the human interface.
-- Agent discovery files are publicly accessible.
-- Production build and lint succeed.
+- A complete two-column specification exists.
+- Human and agent interfaces are clearly compared.
+- All three WebMCP tools are documented.
+- Input and output contracts match the implementation.
+- Security and consent requirements are documented.
+- Registration and cleanup behavior are documented.
+- Simulated evidence limitations are disclosed.
+- Documentation does not claim unverified test results.
 
 #### Git Commit
 
-test: add integration and security verification
-
-#### Verified Results
-
-| Check | Observed result |
-| --- | --- |
-| Browser integration suite | 48 passed, 0 failed. The suite preserved the evidence and LocalStorage snapshots. |
-| Dashboard and viewport | Verified metrics, frame 492 at 8.200 seconds, keyboard slider updates and layouts at 1280, 390 and 320 CSS pixels. |
-| Chat and consent | Verified chat commands, Clear Chat, rejection, explicit approval and persistence after reload through interactions in an isolated Edge profile. |
-| Native WebMCP | Edge 158 with WebMCP enabled discovered all three tools and ran both read operations. Verified approval, rejection, blocked input, execution cancellation, cleanup and remount. |
-| Compatibility | Verified fallback mode and exercised the legacy interaction callback with a test double. |
-| Agent discovery | Both documents served as plain text. The production crawler policy allows the root, the two discovery files and the assets directory. |
-| Production | The build, strict unused-code checks and production preview passed. |
-| Lint | HW2 has no npm lint script. |
+docs: add two-column WebMCP contract specification
