@@ -29,39 +29,53 @@
 
 ## Current Task
 
-### Task 14 — Two-Column Contract Specification
+### Task 15 — Final Submission
 
 #### Objective
 
-Document the human and agent interfaces using
-a formal two-column contract specification.
+Prepare the complete application, documentation,
+deployment and demonstration for final submission.
 
 #### Implementation Steps
 
-1. Create the documentation directory.
-2. Document the dual-interface architecture.
-3. Define the three WebMCP tool contracts.
-4. Document typed inputs and outputs.
-5. Document read-only and write permissions.
-6. Document human-in-the-loop consent.
-7. Document prompt-injection boundaries.
-8. Document registration and lifecycle behavior.
-9. Document agent discovery and crawler policies.
-10. Document error handling and acceptance criteria.
-11. Review consistency with the source code.
-12. Commit the documentation.
+1. Create the final README.md.
+2. Record actual integration test results.
+3. Verify production build and lint.
+4. Verify React 19 dependencies.
+5. Deploy the production application.
+6. Verify deployed llms.txt and robots.txt.
+7. Verify native WebMCP functionality.
+8. Record the dual-interface demonstration.
+9. Add deployment and demonstration links to README.md.
+10. Review the two-column contract specification.
+11. Complete the final submission checklist.
+12. Create the final Git commit.
+13. Push the complete project to GitHub.
 
 #### Acceptance Criteria
 
-- A complete two-column specification exists.
-- Human and agent interfaces are clearly compared.
+- README.md contains complete setup instructions.
 - All three WebMCP tools are documented.
-- Input and output contracts match the implementation.
-- Security and consent requirements are documented.
-- Registration and cleanup behavior are documented.
-- Simulated evidence limitations are disclosed.
-- Documentation does not claim unverified test results.
+- Both human and agent interfaces are demonstrated.
+- Human approval and rejection are demonstrated.
+- Prompt-injection protection is demonstrated.
+- Agent discovery files are publicly accessible.
+- The two-column specification is included.
+- The production application is deployed.
+- Actual testing results are documented.
+- Git history contains more than 10 meaningful commits.
+- Submission links are accessible.
 
 #### Git Commit
 
-docs: add two-column WebMCP contract specification
+docs: finalize project documentation and submission
+
+#### Final Verification Status
+
+- React and React DOM 19.3.1 verified.
+- Browser integration suite passed 48 of 48 cases.
+- Local production build and TypeScript checks passed. HW2 has no npm lint script.
+- Native WebMCP discovery and execution verified in Edge 158.
+- README, two-column specification and actual test report prepared.
+- Dual-interface video recorded, playback checked and uploaded to Google Drive. Viewer access for anyone with the link is pending.
+- Public deployment omitted at the author's request.
