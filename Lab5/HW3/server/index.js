@@ -1,6 +1,9 @@
 import express from "express";
 
 import { connectDatabase, isDatabaseConnected } from "./config/database.js";
+import Room from "./models/Room.js";
+import Message from "./models/Message.js";
+import { seedRooms } from "./seed/seedRooms.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -24,6 +27,9 @@ async function startServer() {
   let startupStage = "Database connection";
   try {
     await connectDatabase();
+    startupStage = "Database initialization";
+    await Promise.all([Room.init(), Message.init()]);
+    await seedRooms();
     startupStage = "HTTP listener startup";
     app.listen(PORT, "127.0.0.1", (error) => {
       if (error) {
