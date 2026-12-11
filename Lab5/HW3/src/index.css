@@ -7,6 +7,8 @@
   color: #111827;
   background-color: #f1f5f9;
   font-synthesis: none;
+  line-height: 1.5;
+  color-scheme: light;
 }
 
 body {
@@ -35,24 +37,31 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: #1e40af;
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
+  background-color: #475569;
+  color: #ffffff;
   cursor: not-allowed;
-  opacity: 0.65;
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+.message-list:focus-visible {
   outline: 3px solid #111827;
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
 }
 
-/* ==============================
-   LOGIN
-   ============================== */
+.message-list:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* Login */
 
 .login-container {
   min-height: 100dvh;
@@ -65,11 +74,12 @@ input:focus-visible {
 .login-panel {
   width: 100%;
   max-width: 440px;
-  padding: 32px;
+  padding: 24px;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
   background-color: #ffffff;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .login-panel h1 {
@@ -87,21 +97,16 @@ input:focus-visible {
   margin-top: 16px;
 }
 
-/* ==============================
-   MAIN APPLICATION
-   ============================== */
+/* Main application */
 
 .chat-app {
   width: 100%;
   height: 100dvh;
-
-  /* Named CSS query container */
+  min-height: 34rem;
   container-name: chat;
   container-type: inline-size;
-
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 .app-header {
@@ -134,19 +139,11 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
-/* Hidden on desktop */
 .drawer-toggle {
   display: none;
 }
 
-.drawer-toggle span {
-  font-size: 20px;
-  line-height: 1;
-}
-
-/* ==============================
-   DESKTOP CHAT LAYOUT
-   ============================== */
+/* Chat layout */
 
 .chat-layout {
   display: grid;
@@ -155,9 +152,7 @@ input:focus-visible {
   min-height: 0;
 }
 
-/* ==============================
-   ROOM SIDEBAR
-   ============================== */
+/* Room sidebar */
 
 .room-sidebar {
   padding: 20px 12px;
@@ -184,7 +179,7 @@ input:focus-visible {
   line-height: 1.5;
   background-color: #ffffff;
   color: #111827;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #64748b;
   overflow-wrap: anywhere;
 }
 
@@ -204,9 +199,16 @@ input:focus-visible {
   color: #ffffff;
 }
 
-/* ==============================
-   CONVERSATION
-   ============================== */
+.room-button:disabled {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+.room-button.active-room:disabled {
+  background-color: #1e40af;
+}
+
+/* Conversation */
 
 .chat-content {
   display: flex;
@@ -237,15 +239,19 @@ input:focus-visible {
   margin-bottom: 0;
 }
 
-/* ==============================
-   MESSAGES
-   ============================== */
+.connection-status {
+  font-weight: 600;
+}
+
+/* Messages */
 
 .message-list {
   flex: 1;
-  min-height: 0;
+  min-height: 80px;
+  min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-behavior: auto;
   padding: 20px 24px;
 }
 
@@ -264,7 +270,7 @@ input:focus-visible {
   max-width: 100%;
   margin-bottom: 6px;
   color: #475569;
-  font-size: 12px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -289,9 +295,7 @@ input:focus-visible {
   border-radius: 12px 12px 2px 12px;
 }
 
-/* ==============================
-   MESSAGE COMPOSER
-   ============================== */
+/* Message composer */
 
 .message-form {
   display: flex;
@@ -304,7 +308,8 @@ input:focus-visible {
 
 .message-form input {
   flex: 1;
-  min-width: 0;
+  width: 100%;
+  min-width: 44px;
   min-height: 44px;
   padding: 12px;
   border: 1px solid #64748b;
@@ -314,16 +319,19 @@ input:focus-visible {
 }
 
 .message-form input::placeholder {
-  color: #64748b;
+  color: #475569;
+  opacity: 1;
+}
+
+.message-form input:read-only {
+  background-color: #f1f5f9;
 }
 
 .message-form button {
   flex-shrink: 0;
 }
 
-/* ==============================
-   STATUS AND ACCESSIBILITY
-   ============================== */
+/* Status and accessibility */
 
 .empty-state {
   padding: 24px 12px;
@@ -335,6 +343,10 @@ input:focus-visible {
   color: #b91c1c;
   font-weight: bold;
   overflow-wrap: anywhere;
+}
+
+.login-panel p.error {
+  color: #b91c1c;
 }
 
 .composer-error {
@@ -349,16 +361,10 @@ input:focus-visible {
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
-
-/* ==============================
-   TASK 12: ADAPTIVE DRAWER
-
-   Container query breakpoint:
-   600px
-   ============================== */
 
 @container chat (max-width: 600px) {
   .app-header {
@@ -376,38 +382,34 @@ input:focus-visible {
     font-size: 20px;
   }
 
-  /* Show the drawer toggle on narrow containers. */
   .drawer-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
     justify-self: start;
+    max-width: 100%;
+    padding: 10px 12px;
   }
 
   .logout-button {
     justify-self: end;
+    padding: 10px 12px;
   }
 
-  /* Change from two columns to vertical layout. */
   .chat-layout {
     display: flex;
     flex-direction: column;
   }
 
-  /* Drawer is closed by default. */
   .room-sidebar {
     display: none;
-    width: 100%;
-    max-height: 38dvh;
+    max-height: min(38dvh, 16rem);
     flex-shrink: 0;
     padding: 12px;
     border-right: none;
     border-bottom: 1px solid #cbd5e1;
-    overflow-y: auto;
   }
 
-  /* Show the drawer when opened. */
   .room-sidebar.drawer-open {
     display: block;
   }
@@ -416,15 +418,9 @@ input:focus-visible {
     margin-bottom: 8px;
   }
 
-  .room-sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   .chat-content {
     flex: 1;
-    min-height: 0;
+    min-height: 16rem;
   }
 
   .room-header,
@@ -451,5 +447,15 @@ input:focus-visible {
 
   .composer-error {
     margin: 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

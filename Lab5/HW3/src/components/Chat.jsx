@@ -1,382 +1,203 @@
-import {
-  useEffect,
-  useRef,
-  useState
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
-import {
-  getRooms,
-  getMessages,
-  sendMessage
-} from "../services/apiService.js";
-
-import {
-  subscribeToRoom
-} from "../services/pusherService.js";
+import { getMessages, getRooms, sendMessage } from "../services/apiService.js";
+import { subscribeToRoom } from "../services/pusherService.js";
 
 const MAX_MESSAGE_LENGTH = 2000;
+const timeFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit"
+});
 
-function formatTime(timestamp) {
-  return new Date(timestamp).toLocaleTimeString(
-    [],
-    {
-      hour: "2-digit",
-      minute: "2-digit"
-    }
-  );
-}
-
-// Merge REST API messages and Pusher events.
-// Use MongoDB _id to prevent duplicate messages.
 function mergeMessages(current, incoming) {
-  const messages = new Map();
-
-  for (const message of current) {
-    messages.set(message._id, message);
-  }
+  const messages = new Map(current.map((message) => [message._id, message]));
 
   for (const message of incoming) {
     messages.set(message._id, message);
   }
 
-  return [...messages.values()].sort(
-    (first, second) => {
-      const difference =
-        new Date(first.createdAt).getTime() -
-        new Date(second.createdAt).getTime();
-
-      if (difference !== 0) {
-        return difference;
-      }
-
-      return first._id.localeCompare(
-        second._id
-      );
-    }
+  return [...messages.values()].sort((first, second) =>
+    Date.parse(first.createdAt) - Date.parse(second.createdAt)
+    || first._id.localeCompare(second._id)
   );
 }
 
-function RoomConversation({
-  room,
-  user,
-  sending,
-  setSending
-}) {
+function RoomConversation({ room, user, sending, setSending, logoutBusy }) {
+  const roomId = room._id;
   const [messages, setMessages] = useState([]);
-
   const [text, setText] = useState("");
-
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [sendError, setSendError] = useState("");
+  const [connectionStatus, setConnectionStatus] = useState("Connecting...");
+  const messageListRef = useRef(null);
+  const messageInputRef = useRef(null);
+  const sendButtonRef = useRef(null);
+  const submissionPending = useRef(false);
+  const shouldAutoScrollRef = useRef(true);
+  const composerReadOnly = sending || logoutBusy || loading || Boolean(loadError);
+  const trimmedText = text.trim();
+  const canSend = !composerReadOnly && trimmedText.length > 0
+    && trimmedText.length <= MAX_MESSAGE_LENGTH;
 
-  const [loadError, setLoadError] =
-    useState("");
-
-  const [sendError, setSendError] =
-    useState("");
-
-  const [connectionStatus, setConnectionStatus] =
-    useState("Connecting...");
-
-  const messagesEndRef = useRef(null);
-
-  const sendingRef = useRef(false);
-
-  // Load message history and subscribe to real-time events.
   useEffect(() => {
     let active = true;
-
     let latestRequest = 0;
-
-    let unsubscribe = null;
+    let unsubscribe;
 
     async function loadMessages() {
-      const requestId = ++latestRequest;
-
+      const request = ++latestRequest;
       try {
-        const data = await getMessages(
-          room._id
-        );
-
-        if (
-          !active ||
-          requestId !== latestRequest
-        ) {
-          return;
+        const history = await getMessages(roomId);
+        if (active && request === latestRequest) {
+          setMessages((current) => mergeMessages(current, history));
+          setLoadError("");
         }
-
-        setMessages((previousMessages) =>
-          mergeMessages(
-            previousMessages,
-            data
-          )
-        );
-
-        setLoadError("");
       } catch (error) {
-        if (
-          active &&
-          requestId === latestRequest
-        ) {
+        if (active && request === latestRequest) {
           setLoadError(error.message);
         }
       } finally {
-        if (
-          active &&
-          requestId === latestRequest
-        ) {
+        if (active && request === latestRequest) {
           setLoading(false);
         }
       }
     }
 
-    function handleIncomingMessage(message) {
-      if (
-        !active ||
-        message.roomId !== room._id
-      ) {
-        return;
-      }
-
-      setMessages((previousMessages) =>
-        mergeMessages(
-          previousMessages,
-          [message]
-        )
-      );
-    }
-
-    function handleStatus(status) {
-      if (active) {
-        setConnectionStatus(status);
-      }
-    }
-
-    // Load existing messages immediately.
     void loadMessages();
-
     try {
-      unsubscribe = subscribeToRoom(
-        room._id,
-        {
-          onMessage: handleIncomingMessage,
-
-          onSubscribed: () => {
-            // Synchronize message history again
-            // after successful subscription.
-            if (active) {
-              void loadMessages();
-            }
-          },
-
-          onStatus: handleStatus
+      unsubscribe = subscribeToRoom(roomId, {
+        onMessage(message) {
+          if (active) {
+            setMessages((current) => mergeMessages(current, [message]));
+          }
+        },
+        onSubscribed() {
+          if (active) {
+            void loadMessages();
+          }
+        },
+        onStatus(status) {
+          if (active) {
+            setConnectionStatus(status);
+          }
         }
-      );
+      });
     } catch {
-      if (active) {
-        setConnectionStatus(
-          "Real-time connection unavailable"
-        );
-      }
+      setConnectionStatus("Connection unavailable");
     }
 
     return () => {
       active = false;
-
       unsubscribe?.();
     };
-  }, [room._id]);
+  }, [roomId]);
 
-  // Scroll to the latest message.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "instant",
-      block: "end"
-    });
+    const list = messageListRef.current;
+    if (shouldAutoScrollRef.current) {
+      list.scrollTop = list.scrollHeight;
+    }
   }, [messages, loading]);
 
-  async function handleSendMessage(event) {
+  function handleMessageScroll(event) {
+    const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+    shouldAutoScrollRef.current = scrollHeight - scrollTop - clientHeight <= 60;
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    const trimmedText = text.trim();
-
-    if (
-      !trimmedText ||
-      trimmedText.length > MAX_MESSAGE_LENGTH ||
-      sending ||
-      sendingRef.current ||
-      loading ||
-      loadError
-    ) {
+    if (!canSend || submissionPending.current) {
       return;
     }
 
-    sendingRef.current = true;
-
+    submissionPending.current = true;
     setSending(true);
-
     setSendError("");
 
     try {
-      const message = await sendMessage(
-        room._id,
-        trimmedText
-      );
-
-      setMessages((previousMessages) =>
-        mergeMessages(
-          previousMessages,
-          [message]
-        )
-      );
-
+      const message = await sendMessage(roomId, trimmedText);
+      shouldAutoScrollRef.current = true;
+      setMessages((history) => mergeMessages(history, [message]));
       setText("");
+      if (document.activeElement === sendButtonRef.current) {
+        messageInputRef.current?.focus({ preventScroll: true });
+      }
     } catch (error) {
       setSendError(error.message);
     } finally {
-      sendingRef.current = false;
-
+      submissionPending.current = false;
       setSending(false);
     }
   }
 
   return (
-    <section
-      className="chat-content"
-      aria-labelledby="room-heading"
-    >
+    <section className="chat-content" aria-labelledby="room-heading">
       <header className="room-header">
-        <h2 id="room-heading">
-          {room.name}
-        </h2>
-
+        <h2 id="room-heading">{room.name}</h2>
         <p>{room.description}</p>
-
-        {room._id === "community-appeal" && (
-          <p>#JusticeForHimassTanVuu</p>
-        )}
-
-        <p role="status">
-          Real-time: {connectionStatus}
-        </p>
+        {roomId === "community-appeal" && <p>#JusticeForHimassTanVuu</p>}
+        <p className="connection-status" role="status">Real-time: {connectionStatus}</p>
       </header>
 
       <div
+        ref={messageListRef}
         className="message-list"
         role="log"
-        aria-label={`${room.name} messages`}
+        aria-label={`${room.name} message history`}
         aria-live="polite"
+        aria-relevant="additions text"
+        aria-atomic="false"
         aria-busy={loading}
+        tabIndex={0}
+        onScroll={handleMessageScroll}
       >
-        {loading && (
-          <p
-            className="empty-state"
-            role="status"
-          >
-            Loading messages...
-          </p>
+        {loading && <p className="empty-state">Loading messages...</p>}
+        {loadError && <p className="error" role="alert">{loadError}</p>}
+        {!loading && !loadError && messages.length === 0 && (
+          <p className="empty-state">No messages yet. Start the conversation!</p>
         )}
-
-        {loadError && (
-          <p
-            className="error"
-            role="alert"
-          >
-            {loadError}
-          </p>
-        )}
-
-        {!loading &&
-          !loadError &&
-          messages.length === 0 && (
-            <p className="empty-state">
-              No messages yet. Start the
-              conversation!
-            </p>
-          )}
 
         {messages.map((message) => {
-          const isOwnMessage =
-            message.senderUid === user.uid;
+          const ownMessage = message.senderUid === user.uid;
 
           return (
-            <article
-              key={message._id}
-              className={`message ${
-                isOwnMessage
-                  ? "own-message"
-                  : ""
-              }`}
-            >
+            <article key={message._id} className={ownMessage ? "message own-message" : "message"}>
               <div className="message-meta">
-                <strong>
-                  {isOwnMessage
-                    ? "You"
-                    : message.senderName}
-                </strong>
-
+                <strong>{ownMessage ? "You" : message.senderName}</strong>
                 <time dateTime={message.createdAt}>
-                  {formatTime(
-                    message.createdAt
-                  )}
+                  {timeFormatter.format(new Date(message.createdAt))}
                 </time>
               </div>
-
-              <div className="message-bubble">
-                {message.text}
-              </div>
+              <div className="message-bubble">{message.text}</div>
             </article>
           );
         })}
-
-        <div ref={messagesEndRef} />
       </div>
 
-      {sendError && (
-        <p
-          className="error composer-error"
-          role="alert"
-        >
-          {sendError}
-        </p>
-      )}
+      {sendError && <p id="composer-error" className="error composer-error" role="alert">{sendError}</p>}
 
       <form
         className="message-form"
-        onSubmit={handleSendMessage}
+        aria-label="Send a chat message"
+        aria-busy={sending}
+        onSubmit={handleSubmit}
       >
-        <label
-          className="sr-only"
-          htmlFor="message-input"
-        >
-          Message
-        </label>
-
+        <label className="sr-only" htmlFor="message-input">Message</label>
         <input
+          ref={messageInputRef}
           id="message-input"
           type="text"
           placeholder="Type a message..."
           value={text}
           maxLength={MAX_MESSAGE_LENGTH}
-          onChange={(event) =>
-            setText(event.target.value)
-          }
-          disabled={
-            sending ||
-            loading ||
-            Boolean(loadError)
-          }
+          aria-describedby={sendError ? "composer-error" : undefined}
+          onChange={(event) => setText(event.target.value)}
+          readOnly={composerReadOnly}
           autoComplete="off"
         />
-
-        <button
-          type="submit"
-          disabled={
-            sending ||
-            loading ||
-            Boolean(loadError) ||
-            !text.trim()
-          }
-        >
+        <button ref={sendButtonRef} type="submit" aria-disabled={!canSend}>
           {sending ? "Sending..." : "Send"}
         </button>
       </form>
