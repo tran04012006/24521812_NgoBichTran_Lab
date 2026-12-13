@@ -1,37 +1,35 @@
-﻿# Task 2 - Environment Configuration
+﻿# Task 3 - MCP Server Initialization and stdio Transport
 
 ## Objective
 
-Configure environment variables and install dependencies
-for authentication, database access, media storage and AI.
+Initialize a custom MCP server using the modern MCP SDK v2
+and establish communication through standard input/output.
 
 ## Subtasks
 
-- [x] Install frontend dependencies.
-- [x] Install backend dependencies.
-- [x] Install MCP server dependencies.
-- [x] Install AI agent dependencies.
-- [x] Configure frontend environment variables.
-- [x] Configure backend environment variables.
-- [x] Configure MCP server environment variables.
-- [x] Configure AI agent environment variables.
-- [x] Create environment example files.
-- [x] Connect React to the configured backend URL.
-- [x] Verify environment files are ignored by Git.
+- [x] Verify MCP SDK v2 dependencies.
+- [x] Configure MCP environment variables.
+- [x] Create the MCP server factory.
+- [x] Implement stdio transport.
+- [x] Configure server startup scripts.
+- [x] Redirect diagnostic messages to stderr.
+- [x] Connect through MCP Inspector.
+- [x] Verify server initialization.
 - [x] Commit the changes.
 
-## Security Requirements
+## Technologies
 
-- Keep Cloudinary API secrets on the backend.
-- Keep Firebase Admin credentials on the backend.
-- Keep MongoDB credentials on the backend.
-- Keep Gemini API keys in the agent workspace.
-- Never commit real environment files.
+- Node.js
+- MCP SDK v2
+- Zod v4
+- dotenv
+- MCP Inspector
 
 ## Acceptance Criteria
 
-- React reads its API URL from environment variables.
-- Express reads its port and client origin from environment variables.
-- Environment templates are available.
-- Private credentials are excluded from Git.
-- Frontend and backend communicate successfully.
+- MCP server starts successfully.
+- MCP Inspector connects successfully.
+- Server metadata is available.
+- stdout contains only MCP protocol messages.
+- Diagnostic messages are written to stderr.
+- The server can be extended with additional tools.
