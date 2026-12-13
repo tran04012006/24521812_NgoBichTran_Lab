@@ -1,6 +1,14 @@
-﻿{
-    "name":  "agent",
-    "version":  "1.0.0",
-    "private":  true,
-    "type":  "module"
+{
+    "name": "agent",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@ai-sdk/google": "^4.0.139",
+        "@ai-sdk/mcp": "^2.0.115",
+        "@google/genai": "^3.9.0",
+        "ai": "^7.1.5",
+        "dotenv": "^18.0.10",
+        "zod": "^4.6.7"
+    }
 }

@@ -1,4 +1,7 @@
 ﻿import { useEffect, useState } from "react";
+
+import { env } from "./config/env.js";
+
 import "./App.css";
 
 function App() {
@@ -10,7 +13,7 @@ function App() {
     async function checkServer() {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/health`,
+          `${env.apiUrl}/api/health`,
           {
             signal: controller.signal,
           }
@@ -32,7 +35,9 @@ function App() {
 
     checkServer();
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   return (
