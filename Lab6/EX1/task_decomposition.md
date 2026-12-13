@@ -12,11 +12,13 @@
 
 ## Task 2 - Environment Configuration
 
-- [ ] Install frontend dependencies
-- [ ] Install backend dependencies
-- [ ] Configure environment variables
-- [ ] Create environment example files
-- [ ] Protect sensitive credentials
+- [x] Install frontend dependencies
+- [x] Install backend dependencies
+- [x] Configure frontend environment variables
+- [x] Configure backend environment variables
+- [x] Create environment example files
+- [x] Protect sensitive credentials
+- [x] Verify dependency installation
 
 ## Task 3 - Database Connection
 
