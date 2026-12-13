@@ -1,39 +1,39 @@
-﻿# Task 4 - MCP File Inspection Tools
+﻿# Task 5 - Apply Patch Tool and Error Handling
 
 ## Objective
 
-Implement MCP tools that allow an AI agent to inspect
-frontend source files safely.
+Implement an MCP tool that allows an AI agent to propose
+and apply targeted source code modifications with human approval.
 
 ## Subtasks
 
-- [x] Create the tools directory.
-- [x] Create shared file access utilities.
-- [x] Implement the listFiles tool.
-- [x] Implement the readFile tool.
-- [x] Define Zod input schemas.
-- [x] Define Zod output schemas.
-- [x] Register tools using server.registerTool().
-- [x] Restrict access to the frontend source directory.
-- [x] Prevent directory traversal.
-- [x] Handle expected file errors.
-- [x] Test tools through MCP Inspector.
+- [x] Create the applyPatch tool.
+- [x] Define Zod input and output schemas.
+- [x] Validate requested file paths.
+- [x] Implement targeted text replacement.
+- [x] Validate that the original text exists.
+- [x] Reject ambiguous replacements.
+- [x] Implement patch preview.
+- [x] Require developer approval before writing.
+- [x] Reject stale patches.
+- [x] Register the tool in the MCP server.
+- [x] Handle expected runtime errors.
+- [x] Test using MCP Inspector.
 - [x] Commit the changes.
 
 ## Security Requirements
 
-- Restrict file access to PROJECT_ROOT.
-- Reject absolute paths.
-- Reject directory traversal.
-- Exclude symbolic links and hidden files.
-- Exclude environment files and credentials.
-- Permit supported source file extensions only.
+- Restrict modifications to PROJECT_ROOT.
+- Prevent directory traversal.
+- Reject unsupported files.
+- Require human approval before modifying source files.
+- Prevent reuse of consumed approvals.
 
 ## Acceptance Criteria
 
-- listFiles returns available frontend source files.
-- readFile returns the requested source code.
-- Both tools expose input and output schemas.
-- Tools return structuredContent.
+- applyPatch appears in MCP Inspector.
+- A patch preview can be generated.
+- Unapproved patches cannot modify files.
+- Approved patches update the intended source code.
 - Invalid requests return isError: true.
-- Expected file errors do not terminate the MCP server.
+- The MCP server continues running after errors.
