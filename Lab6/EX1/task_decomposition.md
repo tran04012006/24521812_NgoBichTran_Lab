@@ -2,73 +2,95 @@
 
 ## Task 1 - Project Initialization
 
-- [x] Initialize Git repository
-- [x] Initialize React 19 with TypeScript using Vite
+- [x] Initialize React 19 with TypeScript
 - [x] Initialize Express 5 backend
 - [x] Configure project structure
-- [x] Remove unnecessary default files
-- [x] Configure Git ignore rules
-- [x] Verify frontend and backend execution
 
 ## Task 2 - Environment Configuration
 
-- [x] Install frontend dependencies
-- [x] Install backend dependencies
-- [x] Configure frontend environment variables
-- [x] Configure backend environment variables
-- [x] Create environment example files
+- [x] Install dependencies
+- [x] Configure environment variables
 - [x] Protect sensitive credentials
-- [x] Verify dependency installation
 
 ## Task 3 - Database Connection
 
-- [ ] Connect MongoDB Atlas
-- [ ] Configure Mongoose 8
-- [ ] Handle database connection errors
+- [ ] Create MongoDB Atlas database
+- [ ] Configure database access
+- [x] Configure MongoDB connection URI
+- [x] Create database connection module
+- [x] Connect MongoDB using Mongoose 8
+- [x] Handle database connection errors
+- [ ] Verify database connection
 
 ## Task 4 - Database Schemas
 
-- [ ] Create Post schema
-- [ ] Configure timestamps
-- [ ] Create compound indexes
+- [x] Create Post model
+- [x] Define authorUid field
+- [x] Define mediaUrl field
+- [x] Define caption field
+- [x] Define Like and Verify fields
+- [x] Configure field validation
+- [x] Enable automatic timestamps
+- [x] Create compound indexes
+- [x] Verify schema and indexes with local MongoDB
+- [ ] Verify posts collection and indexes in MongoDB Atlas
 
-## Task 5 - Authentication
+## Task 5 - Firebase Authentication
 
-- [ ] Configure Firebase Authentication
-- [ ] Implement login
-- [ ] Implement logout
-- [ ] Implement authentication middleware
+- [x] Configure Firebase project
+- [x] Enable Google authentication
+- [x] Configure Firebase frontend SDK
+- [x] Add Firebase Admin SDK configuration
+- [ ] Configure a valid Firebase Admin private key
+- [x] Implement Google login
+- [x] Implement logout
+- [x] Implement authentication persistence
+- [x] Create authentication middleware
+- [x] Verify protected API endpoint with local test credentials
+- [ ] Verify live Google sign-in, refresh, and logout
 
 ## Task 6 - Cloudinary Configuration
 
-- [ ] Configure Cloudinary SDK
-- [ ] Connect cloud storage
+- [x] Implement Cloudinary configuration before the switch to S3
 
 ## Task 7 - Upload Signing API
 
-- [ ] Create authenticated signing endpoint
-- [ ] Generate signed upload parameters
-- [ ] Enforce upload expiration requirements
+- [ ] Configure private AWS S3 storage
+- [x] Install AWS SDK
+- [ ] Configure S3 credentials
+- [ ] Configure browser CORS
+- [x] Create authenticated signing endpoint
+- [x] Generate unique upload keys
+- [x] Bind MIME type and file size
+- [x] Set expiration to 300 seconds
+- [x] Test signing endpoint locally
+- [ ] Verify signing with live Firebase and AWS credentials
 
 ## Task 8 - Upload Security
 
-- [ ] Restrict file size to 5 MB
-- [ ] Validate file types
-- [ ] Validate binary magic bytes
-- [ ] Configure secure upload processing
+- [x] Verify Multer dependency
+- [x] Restrict file size to 5 MB
+- [x] Validate MIME types
+- [x] Validate binary magic bytes
+- [x] Verify upload ownership
+- [x] Validate the exact uploaded object version
+- [x] Delete invalid media
+- [x] Promote verified media to permanent storage
+- [x] Update Post schema
+- [x] Test upload confirmation locally with S3 fixtures
+- [ ] Verify a browser upload and confirmation against the live S3 bucket
 
 ## Task 9 - Post REST API
 
 - [ ] Create post endpoint
 - [ ] Retrieve posts endpoint
-- [ ] Implement Like functionality
-- [ ] Implement Verify functionality
+- [ ] Generate temporary media read URLs
+- [ ] Implement Like and Verify endpoints
 
 ## Task 10 - Feed Layout
 
 - [ ] Define TypeScript interfaces
-- [ ] Create main feed layout
-- [ ] Configure responsive styling
+- [ ] Create responsive feed layout
 
 ## Task 11 - StoriesStrip
 
@@ -84,21 +106,17 @@
 ## Task 13 - PostStream
 
 - [ ] Display posts
-- [ ] Implement Like button
-- [ ] Implement Verify button
-- [ ] Implement Share button
+- [ ] Implement Like, Verify and Share buttons
 
 ## Task 14 - Real-Time Integration
 
 - [ ] Configure Pusher
 - [ ] Implement usePusherDelta
-- [ ] Prepend new posts
 - [ ] Prevent duplicate posts
 
 ## Task 15 - Testing and Final Verification
 
 - [ ] Verify WCAG 2.2 AA requirements
-- [ ] Verify keyboard accessibility
 - [ ] Verify upload security
 - [ ] Verify real-time updates
 - [ ] Remove console warnings
