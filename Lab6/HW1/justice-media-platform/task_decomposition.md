@@ -53,3 +53,58 @@ Cloudinary and Pusher integration.
 
 ### Commit
 chore: configure environment variables and validation
+
+## Task 3 - Database Connection
+
+### Objective
+Connect the Express 5 backend to MongoDB Atlas using Mongoose 8.
+
+### Subtasks
+- [x] Create database configuration file.
+- [ ] Connect to MongoDB Atlas using Mongoose.
+- [x] Load MongoDB URI from environment variables.
+- [x] Handle database connection errors.
+- [x] Start Express after successful database connection.
+- [x] Verify database connection through the health endpoint.
+
+### Acceptance Criteria
+- MongoDB Atlas connects successfully.
+- Express starts after MongoDB is connected.
+- Invalid database credentials prevent server startup.
+- Database credentials are excluded from source code.
+- TypeScript compilation succeeds.
+
+### Commit
+feat: connect MongoDB Atlas using Mongoose 8
+
+## Task 4 - Database Schema and Validation
+
+### Objective
+Implement the Mongoose 8 Post schema and Zod validation
+for the social media platform.
+
+### Subtasks
+- [x] Create the Post model.
+- [x] Define author information.
+- [x] Define post content.
+- [x] Define image and video metadata.
+- [x] Define likes using Firebase user IDs.
+- [x] Enable automatic timestamps.
+- [x] Create descending createdAt index.
+- [x] Implement Zod post creation validation.
+- [x] Implement Zod post ID validation.
+- [x] Initialize the Post model.
+- [x] Verify the collection and database indexes.
+
+### Acceptance Criteria
+- Mongoose 8 Post schema is implemented.
+- Schema uses timestamps: true.
+- Schema contains index { createdAt: -1 }.
+- Invalid post inputs are rejected.
+- Empty posts without media are rejected.
+- Author identity cannot be supplied through post input.
+- Media references are stored without GridFS.
+- TypeScript compilation succeeds.
+
+### Commit
+feat: implement Post schema and Zod validation
