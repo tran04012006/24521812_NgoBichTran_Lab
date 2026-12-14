@@ -1,9 +1,58 @@
+import Navbar from "./components/Navbar";
+import { useAuth } from "./hooks/useAuth";
+
 function App() {
+  const {
+    user,
+    loading,
+    pending,
+    error,
+    login,
+    logout,
+  } = useAuth();
+
+  if (loading) {
+    return (
+      <main className="container">
+        <p role="status">
+          Loading authentication...
+        </p>
+      </main>
+    );
+  }
+
   return (
-    <main className="container">
-      <h1>#JusticeForHimassTanVuu</h1>
-      <p>Media Social Platform</p>
-    </main>
+    <>
+      <Navbar
+        user={user}
+        pending={pending}
+        onLogin={login}
+        onLogout={logout}
+      />
+
+      <main className="container">
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
+
+        <section className="card">
+          <h2>Media Social Platform</h2>
+
+          {user ? (
+            <p>
+              Welcome, {user.displayName ?? "User"}!
+            </p>
+          ) : (
+            <p>
+              Sign in with Google to share posts
+              and interact with the community.
+            </p>
+          )}
+        </section>
+      </main>
+    </>
   );
 }
 

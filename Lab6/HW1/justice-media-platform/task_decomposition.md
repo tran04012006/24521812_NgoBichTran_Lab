@@ -108,3 +108,34 @@ for the social media platform.
 
 ### Commit
 feat: implement Post schema and Zod validation
+
+## Task 5 - Firebase Authentication
+
+### Objective
+Implement Firebase v10+ authentication using Google Sign-In
+in the React 19 frontend.
+
+### Subtasks
+- [ ] Enable Google authentication in Firebase Console.
+- [ ] Configure Firebase authorized domains.
+- [x] Initialize Firebase SDK.
+- [x] Implement Google Sign-In.
+- [x] Implement user logout.
+- [x] Implement authentication state listener.
+- [x] Implement Firebase ID token retrieval.
+- [x] Implement authentication listener cleanup.
+- [x] Display authenticated user information.
+- [x] Handle authentication loading and errors.
+- [x] Verify authentication persistence.
+
+### Acceptance Criteria
+- Users can sign in with Google.
+- Users can sign out successfully.
+- Authentication persists after refreshing the page.
+- Firebase ID tokens can be retrieved.
+- Authentication listeners are cleaned up automatically.
+- No duplicate authentication listeners.
+- No TypeScript compilation errors.
+
+### Commit
+feat: implement Firebase Google authentication

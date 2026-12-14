@@ -9,12 +9,128 @@ body {
   color: #1c1e21;
 }
 
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px;
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-weight: 600;
+  min-height: 44px;
 }
 
-h1 {
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 4px;
+}
+
+.navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.navbar-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.logo {
+  margin: 0;
+  font-size: 22px;
+  color: #1d4ed8;
   overflow-wrap: anywhere;
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.username {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.login-button {
+  background-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.login-button:hover:not(:disabled) {
+  background-color: #1e40af;
+}
+
+.logout-button {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.logout-button:hover:not(:disabled) {
+  background-color: #d1d5db;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.card p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.error-message {
+  background-color: #fee2e2;
+  color: #991b1b;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .navbar-content {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .logo {
+    font-size: 19px;
+  }
+
+  .card {
+    padding: 16px;
+  }
 }
