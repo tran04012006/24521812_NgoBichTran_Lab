@@ -173,3 +173,85 @@ to protect Express 5 mutation endpoints.
 
 ### Commit
 feat: implement Firebase Bearer token authentication guard
+
+## Task 7 - Signed Media Upload API
+
+### Objective
+Implement a secure Cloudinary signed upload endpoint
+using Express 5 and Firebase authentication.
+
+### Subtasks
+- [x] Configure Cloudinary SDK.
+- [x] Load Cloudinary credentials from environment variables.
+- [x] Create media request validation schema.
+- [x] Implement signed upload controller.
+- [x] Generate unique media public IDs.
+- [x] Generate timestamp-based upload signatures.
+- [x] Implement POST /api/v2/media/sign.
+- [x] Integrate the route with Express.
+- [x] Protect the endpoint using Firebase authentication.
+- [x] Upload images and videos directly from the browser using signed fields.
+- [x] Verify signed fields, unique public IDs and timestamps in local tests.
+- [x] Verify invalid request bodies return HTTP 400.
+- [x] Verify missing, invalid and expired tokens return HTTP 401.
+- [x] Test image and video requests in the browser with simulated Cloudinary responses.
+- [ ] Verify a direct browser upload with a live Cloudinary account.
+
+### Acceptance Criteria
+- POST /api/v2/media/sign is available.
+- Only authenticated users receive upload signatures.
+- Invalid request bodies return HTTP 400.
+- Missing or invalid authentication returns HTTP 401.
+- Upload signatures use server-generated timestamps.
+- Cloudinary API secret remains on the backend.
+- Media uploads directly from browser to Cloudinary.
+- No GridFS dependencies are introduced.
+- TypeScript compilation succeeds.
+
+### Commit
+feat: implement secure Cloudinary signed media upload API
+
+## Task 8 - Post REST API
+
+### Objective
+Implement REST API endpoints for retrieving posts,
+creating posts and toggling likes.
+
+### Subtasks
+- [x] Implement GET /api/v2/posts.
+- [x] Retrieve posts in descending creation order.
+- [x] Implement POST /api/v2/posts.
+- [x] Validate post input using Zod.
+- [x] Retrieve author information from Firebase.
+- [x] Verify uploaded Cloudinary media ownership.
+- [x] Store post information in MongoDB.
+- [x] Implement PATCH /api/v2/posts/:id/like.
+- [x] Validate MongoDB ObjectId.
+- [x] Implement atomic like and unlike operations.
+- [x] Prevent duplicate likes.
+- [x] Integrate post routes into Express.
+- [x] Test API endpoints.
+
+### Verification
+The browser checks passed 17/17 against an isolated local MongoDB instance.
+Firebase Admin verified locally signed test tokens. Cloudinary responses were
+simulated for image, video and error cases. Three concurrent batches of
+52 total like toggles preserved the expected user IDs without duplicates.
+Live Google sign-in, Cloudinary assets and MongoDB Atlas remain unverified.
+
+### Acceptance Criteria
+- Posts are returned newest first.
+- Authenticated users can create posts.
+- Text-only and media posts are supported.
+- Empty posts are rejected.
+- Invalid media references are rejected.
+- Users cannot impersonate another author.
+- Users can like and unlike posts.
+- A user cannot appear twice in the likes array.
+- Invalid post IDs return HTTP 400.
+- Missing posts return HTTP 404.
+- Unauthorized mutations return HTTP 401.
+- TypeScript compilation succeeds.
+
+### Commit
+feat: implement post REST API and atomic like toggle

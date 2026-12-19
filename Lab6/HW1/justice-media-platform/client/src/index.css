@@ -112,6 +112,40 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.media-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 20px;
+}
+
+.media-upload label,
+.media-upload p {
+  width: 100%;
+  margin: 0;
+}
+
+.media-upload label {
+  font-weight: 600;
+}
+
+.media-upload input {
+  flex: 1 1 250px;
+  min-width: 0;
+  font: inherit;
+}
+
+.media-upload input::file-selector-button {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
 .error-message {
   background-color: #fee2e2;
   color: #991b1b;

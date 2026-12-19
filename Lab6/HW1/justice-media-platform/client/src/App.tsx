@@ -1,4 +1,5 @@
 import Navbar from "./components/Navbar";
+import MediaUpload from "./components/MediaUpload";
 import { useAuth } from "./hooks/useAuth";
 
 function App() {
@@ -41,9 +42,10 @@ function App() {
           <h2>Media Social Platform</h2>
 
           {user ? (
-            <p>
-              Welcome, {user.displayName ?? "User"}!
-            </p>
+            <>
+              <p>Welcome, {user.displayName ?? "User"}!</p>
+              <MediaUpload key={user.uid} />
+            </>
           ) : (
             <p>
               Sign in with Google to share posts
