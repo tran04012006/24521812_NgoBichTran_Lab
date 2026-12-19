@@ -255,3 +255,52 @@ Live Google sign-in, Cloudinary assets and MongoDB Atlas remain unverified.
 
 ### Commit
 feat: implement post REST API and atomic like toggle
+
+## Task 9 - Newsfeed Interface
+
+### Objective
+Implement an interactive and responsive newsfeed
+using React 19 and TypeScript Strict.
+
+### Subtasks
+- [x] Define TypeScript Post interfaces.
+- [x] Implement GET posts API service.
+- [x] Implement toggle like API service.
+- [x] Create reusable PostCard component.
+- [x] Create NewsFeed component.
+- [x] Display author information.
+- [x] Display post timestamps.
+- [x] Display image and video media.
+- [x] Implement Like and Unlike buttons.
+- [x] Display loading states.
+- [x] Display error states.
+- [x] Display empty feed states.
+- [x] Implement request cleanup using AbortController.
+- [x] Use stable MongoDB _id keys.
+- [x] Implement semantic HTML buttons.
+- [x] Implement aria-pressed states.
+- [x] Implement responsive CSS.
+- [x] Verify TypeScript compilation.
+
+### Verification
+The frontend build and lint checks passed. Browser tests used the Task 8 API
+and an isolated MongoDB instance with local media and a test sign-in.
+Like state persisted after a reload. Retry, keyboard controls, guest access
+and request cancellation passed. The feed fit all six widths from 320 to
+1440 pixels. Live Google sign-in and Cloudinary delivery remain unverified.
+
+### Acceptance Criteria
+- Posts are retrieved from the backend.
+- Posts appear newest first.
+- Images and videos display correctly.
+- Authenticated users can like and unlike posts.
+- Unauthenticated users can view posts.
+- Like buttons use aria-pressed.
+- Post cards use stable _id keys.
+- Loading and error states are handled.
+- API requests are cleaned up on unmount.
+- No React key warnings.
+- No TypeScript compilation errors.
+
+### Commit
+feat: implement responsive React 19 newsfeed interface

@@ -1,5 +1,6 @@
 import Navbar from "./components/Navbar";
-import MediaUpload from "./components/MediaUpload";
+import NewsFeed from "./components/NewsFeed";
+
 import { useAuth } from "./hooks/useAuth";
 
 function App() {
@@ -15,15 +16,29 @@ function App() {
   if (loading) {
     return (
       <main className="container">
-        <p role="status">
-          Loading authentication...
-        </p>
+        <div className="feed-state">
+          <div
+            className="spinner"
+            aria-hidden="true"
+          />
+
+          <p role="status">
+            Loading authentication...
+          </p>
+        </div>
       </main>
     );
   }
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="skip-link"
+      >
+        Skip to main content
+      </a>
+
       <Navbar
         user={user}
         pending={pending}
@@ -31,28 +46,34 @@ function App() {
         onLogout={logout}
       />
 
-      <main className="container">
+      <main
+        id="main-content"
+        className="container"
+      >
         {error && (
-          <p className="error-message" role="alert">
+          <p
+            className="error-message"
+            role="alert"
+          >
             {error}
           </p>
         )}
 
-        <section className="card">
-          <h2>Media Social Platform</h2>
+        {!user && (
+          <div className="welcome-card">
+            <h2>Community Feed</h2>
 
-          {user ? (
-            <>
-              <p>Welcome, {user.displayName ?? "User"}!</p>
-              <MediaUpload key={user.uid} />
-            </>
-          ) : (
             <p>
               Sign in with Google to share posts
               and interact with the community.
             </p>
-          )}
-        </section>
+          </div>
+        )}
+
+        <NewsFeed
+          key={user?.uid ?? "guest"}
+          currentUserId={user?.uid ?? null}
+        />
       </main>
     </>
   );
