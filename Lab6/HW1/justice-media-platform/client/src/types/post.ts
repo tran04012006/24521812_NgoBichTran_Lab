@@ -1,3 +1,5 @@
+import type { UploadedMedia } from "./upload";
+
 export type MediaType = "image" | "video" | null;
 
 export interface Post {
@@ -22,6 +24,16 @@ export interface Post {
 export interface PostsResponse {
   success: boolean;
   data: Post[];
+}
+
+export type CreatePostInput = {
+  content: string;
+} & Partial<UploadedMedia>;
+
+export interface CreatePostResponse {
+  success: boolean;
+  message: string;
+  data: Post;
 }
 
 export interface ToggleLikeResponse {

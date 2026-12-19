@@ -5,6 +5,8 @@ import { getIdToken } from "./auth";
 import type {
   Post,
   PostsResponse,
+  CreatePostInput,
+  CreatePostResponse,
   ToggleLikeResponse,
 } from "../types/post";
 
@@ -50,6 +52,41 @@ export async function getPosts(
   }
 
   const result: PostsResponse =
+    await response.json();
+
+  return result.data;
+}
+
+// ==========================================
+// CREATE POST
+// ==========================================
+
+export async function createPost(
+  input: CreatePostInput,
+  signal?: AbortSignal
+): Promise<Post> {
+  const token = await getIdToken();
+
+  const response = await fetch(POSTS_URL, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+
+    body: JSON.stringify(input),
+
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response)
+    );
+  }
+
+  const result: CreatePostResponse =
     await response.json();
 
   return result.data;

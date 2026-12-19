@@ -351,3 +351,56 @@ remains unverified.
 
 ### Commit
 feat: implement interactive accessible incident stories carousel
+
+## Task 11 - Direct Media Upload
+
+### Objective
+Implement a secure media upload interface using React 19,
+native FormData, XMLHttpRequest and Cloudinary signed uploads.
+
+### Subtasks
+- [x] Define media upload TypeScript interfaces.
+- [x] Implement Zod input validation.
+- [x] Implement text-only post creation.
+- [x] Implement image and video selection.
+- [x] Implement media preview.
+- [x] Implement selected media removal.
+- [x] Request signed Cloudinary upload parameters.
+- [x] Retrieve Firebase authentication tokens.
+- [x] Implement native browser FormData.
+- [x] Upload media directly to Cloudinary.
+- [x] Implement real-time upload progress.
+- [x] Implement upload cancellation.
+- [x] Submit uploaded media metadata to Express.
+- [x] Update the newsfeed after successful publication.
+- [x] Handle upload and publication errors.
+- [x] Clean up temporary preview URLs.
+- [x] Implement responsive and accessible styling.
+- [x] Verify TypeScript compilation.
+
+### Verification
+The frontend build and lint checks passed. Browser tests used the Express API,
+isolated MongoDB, locally signed Firebase test tokens and a Cloudinary simulator.
+Text, image and video posts appeared after server confirmation. Tests covered
+file limits, preview cleanup, byte progress, cancellation and retrying a failed
+publication without uploading twice. Live Google sign-in, Cloudinary delivery
+and MongoDB Atlas remain unverified.
+
+### Acceptance Criteria
+- Authenticated users can create text posts.
+- Authenticated users can upload images and videos.
+- Selected media is previewed before uploading.
+- Invalid files are rejected.
+- Empty posts are rejected.
+- Upload requests use native FormData.
+- Progress reflects actual uploaded bytes.
+- Users can cancel active uploads.
+- Media uploads directly to Cloudinary.
+- MongoDB stores media references.
+- New posts appear without refreshing the page.
+- Failed submissions preserve the draft.
+- No Cloudinary API secrets are exposed.
+- No TypeScript compilation errors.
+
+### Commit
+feat: implement signed direct media uploads with real-time progress

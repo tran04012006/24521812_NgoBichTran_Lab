@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import PostCard from "./PostCard";
+import PostForm from "./PostForm";
 
 import {
   getPosts,
@@ -98,6 +99,26 @@ function NewsFeed({
       controllers.clear();
     };
   }, []);
+
+  // ==========================================
+  // CREATE POST
+  // ==========================================
+
+  function handlePostCreated(
+    createdPost: Post
+  ): void {
+    setPosts((previousPosts) => {
+      const remainingPosts =
+        previousPosts.filter(
+          (post) => post._id !== createdPost._id
+        );
+
+      return [
+        createdPost,
+        ...remainingPosts,
+      ];
+    });
+  }
 
   // ==========================================
   // RETRY LOADING
@@ -238,6 +259,14 @@ function NewsFeed({
       className="newsfeed"
       aria-labelledby="feed-heading"
     >
+      {/* Create Post */}
+      {currentUserId && (
+        <PostForm
+          onPostCreated={handlePostCreated}
+        />
+      )}
+
+      {/* Feed heading */}
       <div className="feed-heading">
         <h2 id="feed-heading">
           Latest posts
@@ -249,6 +278,7 @@ function NewsFeed({
         </span>
       </div>
 
+      {/* Like error */}
       {likeError && (
         <p
           className="error-message"
@@ -258,6 +288,7 @@ function NewsFeed({
         </p>
       )}
 
+      {/* Post list */}
       {posts.length === 0 ? (
         <div className="feed-state">
           <h3>No posts yet</h3>

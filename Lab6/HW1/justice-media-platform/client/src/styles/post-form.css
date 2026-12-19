@@ -1,0 +1,413 @@
+/* ==========================================
+   CREATE POST CARD
+========================================== */
+
+.post-form-card {
+  width: 100%;
+
+  padding: 22px;
+
+  background-color: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+
+  box-shadow: var(--shadow);
+}
+
+.post-form-card h2 {
+  margin-bottom: 18px;
+
+  font-size: 20px;
+  font-weight: 700;
+
+  color: var(--text);
+}
+
+.post-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+/* ==========================================
+   TEXT INPUT
+========================================== */
+
+.post-input-group {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.post-input-label {
+  font-size: 14px;
+  font-weight: 600;
+
+  color: #334155;
+}
+
+.post-textarea {
+  width: 100%;
+  min-height: 110px;
+
+  padding: 14px 16px;
+
+  resize: vertical;
+
+  background-color: #f8fafc;
+
+  border: 1px solid #94a3b8;
+  border-radius: 12px;
+
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+
+  color: var(--text);
+}
+
+.post-textarea::placeholder {
+  color: #64748b;
+}
+
+.post-textarea:focus {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+
+  background-color: #ffffff;
+}
+
+.post-textarea:disabled {
+  cursor: not-allowed;
+
+  background-color: #e2e8f0;
+}
+
+.character-counter {
+  align-self: flex-end;
+
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ==========================================
+   MEDIA PREVIEW
+========================================== */
+
+.media-preview {
+  overflow: hidden;
+
+  background-color: #f1f5f9;
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.preview-image,
+.preview-video {
+  width: 100%;
+  max-height: 380px;
+
+  object-fit: contain;
+}
+
+.preview-video {
+  background-color: #000000;
+}
+
+.preview-information {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  padding: 12px 16px;
+
+  background-color: #ffffff;
+
+  border-top: 1px solid var(--border);
+}
+
+.file-information {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 5px;
+}
+
+.file-name {
+  font-size: 14px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+
+  color: var(--text);
+}
+
+.file-size {
+  font-size: 13px;
+
+  color: var(--text-secondary);
+}
+
+.remove-media-button {
+  flex-shrink: 0;
+
+  padding: 10px 14px;
+
+  background-color: #fef2f2;
+  color: #b91c1c;
+
+  font-size: 14px;
+}
+
+.remove-media-button:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+/* ==========================================
+   UPLOAD PROGRESS
+========================================== */
+
+.upload-progress {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding: 16px;
+
+  background-color: #eff6ff;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 12px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  color: #1e40af;
+}
+
+.progress-bar {
+  display: block;
+
+  width: 100%;
+  height: 12px;
+
+  appearance: none;
+
+  overflow: hidden;
+
+  border: none;
+  border-radius: 20px;
+
+  background-color: #dbeafe;
+
+  accent-color: var(--primary);
+}
+
+.progress-bar::-webkit-progress-bar {
+  background-color: #dbeafe;
+
+  border-radius: 20px;
+}
+
+.progress-bar::-webkit-progress-value {
+  background-color: var(--primary);
+
+  border-radius: 20px;
+}
+
+.progress-bar::-moz-progress-bar {
+  background-color: var(--primary);
+
+  border-radius: 20px;
+}
+
+.cancel-upload-button {
+  align-self: flex-start;
+
+  padding: 10px 14px;
+
+  background-color: #ffffff;
+  color: #b91c1c;
+
+  border: 1px solid #fca5a5;
+
+  font-size: 14px;
+}
+
+.cancel-upload-button:hover {
+  background-color: #fef2f2;
+}
+
+/* ==========================================
+   STATUS MESSAGES
+========================================== */
+
+.publishing-status {
+  padding: 14px;
+
+  border-radius: 10px;
+
+  background-color: #eff6ff;
+  color: #1e40af;
+
+  font-size: 14px;
+}
+
+.post-form-message {
+  padding: 14px;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+
+  background-color: #f0fdf4;
+  color: #166534;
+
+  font-size: 14px;
+}
+
+/* ==========================================
+   FORM ACTIONS
+========================================== */
+
+.post-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid var(--border);
+}
+
+.select-media-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  background-color: #f1f5f9;
+  color: #334155;
+
+  font-size: 15px;
+}
+
+.select-media-button svg {
+  color: #047857;
+}
+
+.select-media-button:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.publish-button {
+  min-width: 120px;
+
+  background-color: var(--primary);
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.publish-button:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.publish-button:disabled {
+  background-color: #cbd5e1;
+  color: #475569;
+
+  cursor: not-allowed;
+}
+
+.select-media-button:disabled,
+.remove-media-button:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+.media-help {
+  font-size: 13px;
+  line-height: 1.5;
+
+  color: var(--text-secondary);
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 600px) {
+  .post-form-card {
+    padding: 16px;
+
+    border-radius: 12px;
+  }
+
+  .post-form-card h2 {
+    font-size: 18px;
+  }
+
+  .post-textarea {
+    min-height: 100px;
+
+    padding: 12px;
+  }
+
+  .preview-image,
+  .preview-video {
+    max-height: 300px;
+  }
+
+  .preview-information {
+    padding: 12px;
+  }
+
+  .post-form-actions {
+    gap: 10px;
+  }
+
+  .select-media-button,
+  .publish-button {
+    flex: 1;
+
+    min-width: 120px;
+
+    padding: 12px;
+
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .post-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preview-information {
+    flex-wrap: wrap;
+  }
+}
