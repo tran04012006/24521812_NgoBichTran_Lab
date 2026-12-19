@@ -1,5 +1,6 @@
 import Navbar from "./components/Navbar";
 import NewsFeed from "./components/NewsFeed";
+import Stories from "./components/Stories";
 
 import { useAuth } from "./hooks/useAuth";
 
@@ -69,6 +70,8 @@ function App() {
             </p>
           </div>
         )}
+
+        <Stories />
 
         <NewsFeed
           key={user?.uid ?? "guest"}

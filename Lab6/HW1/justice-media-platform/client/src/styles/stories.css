@@ -1,0 +1,593 @@
+/* ==========================================
+   STORIES SECTION
+========================================== */
+
+.stories-section {
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 28px;
+}
+
+.stories-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-bottom: 14px;
+}
+
+.stories-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+
+  letter-spacing: -0.4px;
+
+  color: var(--text);
+}
+
+/* ==========================================
+   CAROUSEL CONTROLS
+========================================== */
+
+.stories-controls {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.story-scroll-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  background-color: var(--surface);
+  color: #334155;
+
+  border: 1px solid var(--border);
+  border-radius: 50%;
+
+  box-shadow: var(--shadow);
+}
+
+.story-scroll-button:hover:not(:disabled) {
+  background-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.story-scroll-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   HORIZONTAL CAROUSEL
+========================================== */
+
+.stories-carousel {
+  display: flex;
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 8px 6px 14px;
+
+  overflow-x: auto;
+
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 6px;
+
+  overscroll-behavior-inline: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+.stories-carousel::-webkit-scrollbar {
+  height: 6px;
+}
+
+.stories-carousel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.stories-carousel::-webkit-scrollbar-thumb {
+  background-color: #94a3b8;
+  border-radius: 10px;
+}
+
+/* ==========================================
+   STORY CARDS
+========================================== */
+
+.story-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  flex: 0 0 152px;
+
+  min-height: 220px;
+
+  padding: 16px;
+
+  overflow: hidden;
+
+  border: none;
+  border-radius: 18px;
+
+  color: #ffffff;
+
+  text-align: left;
+
+  scroll-snap-align: start;
+
+  box-shadow:
+    0 4px 12px rgb(15 23 42 / 12%);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.story-card:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px rgb(15 23 42 / 20%);
+}
+
+.story-card:active {
+  transform: scale(0.98);
+}
+
+.story-card:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   DECORATIVE ELEMENTS
+========================================== */
+
+.story-decoration {
+  position: absolute;
+
+  top: -40px;
+  right: -45px;
+
+  width: 145px;
+  height: 145px;
+
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.story-decoration::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 15px;
+
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+}
+
+.story-decoration::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 30px;
+
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+}
+
+.story-number {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+
+  background-color: rgb(0 0 0 / 18%);
+
+  font-size: 15px;
+  font-weight: 700;
+
+  color: #ffffff;
+}
+
+.story-card-content {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  width: 100%;
+}
+
+.story-category {
+  font-size: 11px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 1px;
+
+  color: #ffffff;
+}
+
+.story-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+
+  overflow-wrap: anywhere;
+
+  color: #ffffff;
+}
+
+/* ==========================================
+   STORY DIALOG
+========================================== */
+
+.story-dialog {
+  width: min(440px, calc(100% - 32px));
+
+  max-width: 440px;
+  max-height: 90dvh;
+
+  padding: 0;
+
+  overflow: auto;
+
+  border: none;
+  border-radius: 24px;
+
+  background-color: transparent;
+  color: #ffffff;
+
+  box-shadow:
+    0 24px 80px rgb(0 0 0 / 35%);
+}
+
+.story-dialog::backdrop {
+  background-color: rgb(15 23 42 / 78%);
+
+  backdrop-filter: blur(5px);
+}
+
+.story-dialog[open] {
+  animation: story-open 180ms ease-out;
+}
+
+@keyframes story-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+body:has(.story-dialog[open]) {
+  overflow: hidden;
+}
+
+/* ==========================================
+   STORY VIEWER
+========================================== */
+
+.story-viewer {
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+
+  min-height: min(600px, 85dvh);
+
+  padding: 24px;
+
+  color: #ffffff;
+
+  border-radius: 24px;
+}
+
+/* ==========================================
+   STORY POSITION INDICATORS
+========================================== */
+
+.story-progress {
+  display: flex;
+
+  width: 100%;
+
+  gap: 5px;
+}
+
+.story-progress-item {
+  flex: 1;
+
+  height: 4px;
+
+  background-color: rgb(255 255 255 / 35%);
+
+  border-radius: 6px;
+}
+
+.story-progress-item.active {
+  background-color: #ffffff;
+}
+
+/* ==========================================
+   STORY VIEWER HEADER
+========================================== */
+
+.story-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.story-position {
+  font-size: 15px;
+  font-weight: 600;
+
+  color: #ffffff;
+}
+
+.story-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+
+  background-color: rgb(0 0 0 / 22%);
+
+  color: #ffffff;
+}
+
+.story-close-button:hover {
+  background-color: rgb(0 0 0 / 40%);
+}
+
+/* ==========================================
+   STORY VIEWER CONTENT
+========================================== */
+
+.story-viewer-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+
+  flex: 1;
+
+  gap: 18px;
+
+  padding: 24px 4px;
+}
+
+.viewer-category {
+  display: inline-block;
+
+  padding: 8px 14px;
+
+  background-color: rgb(0 0 0 / 25%);
+
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 30px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  letter-spacing: 1px;
+  text-transform: uppercase;
+
+  color: #ffffff;
+}
+
+.story-viewer-content h2 {
+  font-size: 36px;
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1px;
+
+  overflow-wrap: anywhere;
+
+  color: #ffffff;
+}
+
+.story-viewer-content p {
+  font-size: 17px;
+  font-weight: 400;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+
+  color: #ffffff;
+}
+
+/* ==========================================
+   STORY NAVIGATION
+========================================== */
+
+.story-viewer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+}
+
+.story-navigation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 46px;
+
+  padding: 12px 18px;
+
+  background-color: rgb(0 0 0 / 25%);
+
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 12px;
+
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.story-navigation-button:hover {
+  background-color: rgb(0 0 0 / 40%);
+}
+
+.story-navigation-button:focus-visible,
+.story-close-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 600px) {
+  .stories-section {
+    margin-bottom: 22px;
+  }
+
+  .stories-header {
+    margin-bottom: 10px;
+  }
+
+  .stories-header h2 {
+    font-size: 20px;
+  }
+
+  .stories-carousel {
+    gap: 10px;
+  }
+
+  .story-card {
+    flex-basis: 136px;
+
+    min-height: 200px;
+
+    padding: 14px;
+
+    border-radius: 16px;
+  }
+
+  .story-title {
+    font-size: 16px;
+  }
+
+  .story-category {
+    font-size: 10px;
+  }
+
+  .story-number {
+    width: 38px;
+    height: 38px;
+
+    font-size: 14px;
+  }
+
+  .story-viewer {
+    padding: 20px;
+
+    gap: 16px;
+  }
+
+  .story-viewer-content h2 {
+    font-size: 30px;
+  }
+
+  .story-viewer-content p {
+    font-size: 16px;
+  }
+
+  .story-navigation-button {
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .story-dialog {
+    width: calc(100% - 16px);
+  }
+
+  .story-viewer {
+    padding: 16px;
+  }
+
+  .story-viewer-content h2 {
+    font-size: 26px;
+  }
+
+  .story-navigation-button {
+    padding: 10px 12px;
+
+    font-size: 14px;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card,
+  .story-dialog[open] {
+    animation: none;
+    transition: none;
+  }
+
+  .story-card:hover,
+  .story-card:active {
+    transform: none;
+  }
+}
