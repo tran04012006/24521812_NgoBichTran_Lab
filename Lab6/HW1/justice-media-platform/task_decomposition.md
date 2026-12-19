@@ -139,3 +139,37 @@ in the React 19 frontend.
 
 ### Commit
 feat: implement Firebase Google authentication
+
+## Task 6 - Express Authentication Guard
+
+### Objective
+Implement Firebase Bearer Token authentication middleware
+to protect Express 5 mutation endpoints.
+
+### Subtasks
+- [x] Initialize Firebase Admin SDK.
+- [x] Load Firebase credentials from environment variables.
+- [x] Extend Express Request types.
+- [x] Extract Bearer tokens from Authorization headers.
+- [x] Verify Firebase ID tokens.
+- [x] Attach authenticated user information to requests.
+- [x] Protect POST, PUT, PATCH and DELETE requests.
+- [x] Reject missing authentication with HTTP 401.
+- [x] Reject invalid authentication with HTTP 401.
+- [x] Verify authenticated requests in local HTTP tests (`cd server && npm test`).
+- [ ] Verify a Google sign-in ID token from the configured Firebase project.
+- [x] Verify TypeScript compilation.
+
+### Acceptance Criteria
+- Firebase Admin SDK initializes successfully.
+- All mutation endpoints require authentication.
+- Missing tokens return HTTP 401.
+- Invalid tokens return HTTP 401.
+- Expired tokens return HTTP 401.
+- Valid tokens provide authenticated user information.
+- Public read endpoints remain accessible.
+- Firebase credentials remain on the backend.
+- TypeScript strict mode is maintained.
+
+### Commit
+feat: implement Firebase Bearer token authentication guard

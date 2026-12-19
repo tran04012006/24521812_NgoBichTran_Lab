@@ -10,14 +10,14 @@ const envSchema = z.object({
 
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//),
 
-  FIREBASE_PROJECT_ID: z.string().min(1),
-
-  FIREBASE_CLIENT_EMAIL: z.string().email(),
+  FIREBASE_PROJECT_ID: z.string().trim().min(1),
+  FIREBASE_CLIENT_EMAIL: z.string().email().optional(),
 
   FIREBASE_PRIVATE_KEY: z
     .string()
     .min(1)
-    .transform((value) => value.replace(/\\n/g, "\n")),
+    .transform((value) => value.replace(/\\n/g, "\n"))
+    .optional(),
 
   CLOUDINARY_CLOUD_NAME: z.string().min(1),
 
@@ -32,7 +32,14 @@ const envSchema = z.object({
   PUSHER_SECRET: z.string().min(1),
 
   PUSHER_CLUSTER: z.string().min(1),
-});
+}).refine(
+  (config) =>
+    Boolean(config.FIREBASE_CLIENT_EMAIL) === Boolean(config.FIREBASE_PRIVATE_KEY),
+  {
+    path: ["FIREBASE_CLIENT_EMAIL", "FIREBASE_PRIVATE_KEY"],
+    message: "Set both service account fields or omit both.",
+  }
+);
 
 const result = envSchema.safeParse(process.env);
 
