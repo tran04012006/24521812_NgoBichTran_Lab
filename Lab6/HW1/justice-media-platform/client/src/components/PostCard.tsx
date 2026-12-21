@@ -2,8 +2,13 @@ import type { Post } from "../types/post";
 
 interface PostCardProps {
   post: Post;
+
   currentUserId: string | null;
+
   isLiking: boolean;
+
+  isPending?: boolean;
+
   onLike: (postId: string) => Promise<void>;
 }
 
@@ -27,6 +32,7 @@ function PostCard({
   post,
   currentUserId,
   isLiking,
+  isPending = false,
   onLike,
 }: PostCardProps) {
   const isLiked =
@@ -40,10 +46,13 @@ function PostCard({
 
   return (
     <article
-      className="post-card"
+      className={
+        isPending
+          ? "post-card optimistic-post"
+          : "post-card"
+      }
       aria-labelledby={`author-${post._id}`}
     >
-      {/* Author information */}
       <header className="post-header">
         {post.authorAvatar ? (
           <img
@@ -70,23 +79,35 @@ function PostCard({
             {post.authorName}
           </h3>
 
-          <time
-            className="post-time"
-            dateTime={post.createdAt}
-          >
-            {formatDate(post.createdAt)}
-          </time>
+          {isPending ? (
+            <span
+              className="pending-post-status"
+              role="status"
+            >
+              <span
+                className="pending-spinner"
+                aria-hidden="true"
+              />
+
+              Publishing...
+            </span>
+          ) : (
+            <time
+              className="post-time"
+              dateTime={post.createdAt}
+            >
+              {formatDate(post.createdAt)}
+            </time>
+          )}
         </div>
       </header>
 
-      {/* Post content */}
       {post.content && (
         <div className="post-content">
           <p>{post.content}</p>
         </div>
       )}
 
-      {/* Image media */}
       {post.mediaType === "image" &&
         post.mediaUrl && (
           <div className="post-media">
@@ -102,7 +123,6 @@ function PostCard({
           </div>
         )}
 
-      {/* Video media */}
       {post.mediaType === "video" &&
         post.mediaUrl && (
           <div className="post-media">
@@ -111,7 +131,9 @@ function PostCard({
               controls
               playsInline
               preload="metadata"
-              aria-label={`Video shared by ${post.authorName}`}
+              aria-label={
+                `Video shared by ${post.authorName}`
+              }
             >
               <source src={post.mediaUrl} />
 
@@ -120,7 +142,6 @@ function PostCard({
           </div>
         )}
 
-      {/* Like count */}
       <div className="post-statistics">
         <span aria-live="polite">
           {likesCount}{" "}
@@ -128,7 +149,6 @@ function PostCard({
         </span>
       </div>
 
-      {/* Post actions */}
       <footer className="post-actions">
         <button
           type="button"
@@ -140,7 +160,11 @@ function PostCard({
           aria-label="Like"
           aria-pressed={isLiked}
           aria-busy={isLiking}
-          disabled={!currentUserId || isLiking}
+          disabled={
+            !currentUserId ||
+            isLiking ||
+            isPending
+          }
           onClick={() => {
             void onLike(post._id);
           }}
@@ -168,6 +192,15 @@ function PostCard({
 
           <span>Like</span>
         </button>
+
+        {isLiking && (
+          <span
+            className="pending-like-status"
+            role="status"
+          >
+            Saving...
+          </span>
+        )}
 
         {!currentUserId && (
           <span className="login-hint">

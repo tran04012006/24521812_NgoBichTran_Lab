@@ -75,7 +75,7 @@ function App() {
 
         <NewsFeed
           key={user?.uid ?? "guest"}
-          currentUserId={user?.uid ?? null}
+          user={user}
         />
       </main>
     </>

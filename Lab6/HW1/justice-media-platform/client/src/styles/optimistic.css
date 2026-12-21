@@ -1,0 +1,152 @@
+/* ==========================================
+   OPTIMISTIC POST
+========================================== */
+
+.optimistic-post {
+  position: relative;
+
+  border: 2px dashed #60a5fa;
+
+  background-color: #f8fbff;
+
+  animation: optimistic-appear 200ms ease-out;
+}
+
+.optimistic-post .post-media {
+  opacity: 0.85;
+}
+
+.optimistic-post .post-actions {
+  opacity: 0.65;
+}
+
+.optimistic-post .like-button {
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   PENDING PUBLICATION STATUS
+========================================== */
+
+.pending-post-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+
+  width: fit-content;
+
+  padding: 5px 10px;
+
+  background-color: #dbeafe;
+
+  border-radius: 20px;
+
+  color: #1e40af;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pending-spinner {
+  display: inline-block;
+
+  width: 14px;
+  height: 14px;
+
+  border: 2px solid #93c5fd;
+  border-top-color: #1d4ed8;
+
+  border-radius: 50%;
+
+  animation:
+    optimistic-spin 800ms linear infinite;
+}
+
+/* ==========================================
+   OPTIMISTIC LIKE
+========================================== */
+
+.pending-like-status {
+  font-size: 13px;
+  font-weight: 500;
+
+  color: #475569;
+}
+
+.like-button[aria-busy="true"] {
+  cursor: progress;
+
+  opacity: 1;
+}
+
+.like-button[aria-busy="true"] svg {
+  animation:
+    optimistic-like 220ms ease-out;
+}
+
+/* ==========================================
+   ANIMATIONS
+========================================== */
+
+@keyframes optimistic-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes optimistic-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes optimistic-like {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+  .pending-post-status {
+    font-size: 12px;
+  }
+
+  .pending-like-status {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .optimistic-post,
+  .pending-spinner,
+  .like-button[aria-busy="true"] svg {
+    animation: none;
+  }
+}

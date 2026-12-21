@@ -404,3 +404,54 @@ and MongoDB Atlas remain unverified.
 
 ### Commit
 feat: implement signed direct media uploads with real-time progress
+
+## Task 12 - Optimistic UI Updates
+
+### Objective
+Implement optimistic UI updates using React 19 and
+TypeScript Strict to improve interaction responsiveness.
+
+### Subtasks
+- [x] Define optimistic post state.
+- [x] Generate unique temporary post IDs.
+- [x] Display new posts before server confirmation.
+- [x] Display pending publication indicators.
+- [x] Preview media inside optimistic posts.
+- [x] Replace temporary posts with confirmed MongoDB posts.
+- [x] Remove temporary posts when publication fails.
+- [x] Remove temporary posts when uploads are cancelled.
+- [x] Implement optimistic Like and Unlike.
+- [x] Update like counts immediately.
+- [x] Restore previous like states after failure.
+- [x] Prevent duplicate post entries.
+- [x] Prevent duplicate pending Like requests.
+- [x] Preserve existing upload progress functionality.
+- [x] Clean up pending requests and temporary media URLs.
+- [x] Verify TypeScript compilation.
+
+### Verification
+The strict TypeScript build and frontend lint passed. Browser checks used the
+Express API and an isolated MongoDB instance with Firebase and Cloudinary test
+fixtures. Delayed responses verified temporary post IDs, immediate counts,
+independent Like and Unlike states, rollback, and duplicate-click prevention.
+Media checks covered image and video previews, upload progress visibility,
+cancellation, draft retention, and retry after publication failure without
+uploading twice. Temporary preview URLs were released and confirmed posts
+persisted after refresh. Live Google sign-in and Cloudinary delivery were
+outside this test run.
+
+### Acceptance Criteria
+- New posts appear immediately after clicking Publish.
+- Pending posts display a publication indicator.
+- Confirmed posts contain MongoDB-generated IDs.
+- Failed posts disappear automatically.
+- Failed submissions preserve the draft.
+- Like and Unlike update immediately.
+- Failed Like requests restore the confirmed state.
+- Multiple posts can process independent Like requests.
+- No duplicate posts appear after confirmation.
+- Stable post keys are maintained.
+- No TypeScript compilation errors.
+
+### Commit
+feat: implement optimistic post creation and like updates with rollback

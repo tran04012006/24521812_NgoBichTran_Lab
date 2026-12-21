@@ -20,6 +20,7 @@ import {
 import type {
   Post,
   CreatePostInput,
+  OptimisticPostInput,
 } from "../types/post";
 
 import type {
@@ -29,7 +30,13 @@ import type {
 import "../styles/post-form.css";
 
 interface PostFormProps {
+  onOptimisticCreate: (
+    input: OptimisticPostInput
+  ) => void;
+
   onPostCreated: (post: Post) => void;
+
+  onPostFailed: () => void;
 }
 
 type SubmitStage =
@@ -38,13 +45,14 @@ type SubmitStage =
   | "publishing";
 
 function PostForm({
+  onOptimisticCreate,
   onPostCreated,
+  onPostFailed,
 }: PostFormProps) {
   const [content, setContent] = useState("");
 
-  const [file, setFile] = useState<File | null>(
-    null
-  );
+  const [file, setFile] =
+    useState<File | null>(null);
 
   const [previewUrl, setPreviewUrl] =
     useState<string | null>(null);
@@ -54,13 +62,11 @@ function PostForm({
   const [stage, setStage] =
     useState<SubmitStage>("idle");
 
-  const [error, setError] = useState<
-    string | null
-  >(null);
+  const [error, setError] =
+    useState<string | null>(null);
 
-  const [message, setMessage] = useState<
-    string | null
-  >(null);
+  const [message, setMessage] =
+    useState<string | null>(null);
 
   const fileInputRef =
     useRef<HTMLInputElement>(null);
@@ -135,7 +141,9 @@ function PostForm({
     uploadedMediaRef.current = null;
 
     setPreviewUrl(URL.createObjectURL(selectedFile));
+
     setFile(selectedFile);
+
     setProgress(0);
   }
 
@@ -205,6 +213,12 @@ function PostForm({
     controllerRef.current = controller;
 
     try {
+      // Display temporary post immediately
+      onOptimisticCreate({
+        content: validation.data.content,
+        file: validation.data.file,
+      });
+
       const input: CreatePostInput = {
         content: validation.data.content,
       };
@@ -220,11 +234,13 @@ function PostForm({
 
           media = await uploadMedia(
             validation.data.file,
+
             (percentage) => {
               if (!controller.signal.aborted) {
                 setProgress(percentage);
               }
             },
+
             controller.signal
           );
 
@@ -242,7 +258,7 @@ function PostForm({
 
       controller.signal.throwIfAborted();
 
-      // Publish post to Express
+      // Publish to backend
       setStage("publishing");
 
       const createdPost = await createPost(
@@ -254,10 +270,10 @@ function PostForm({
         return;
       }
 
-      // Update newsfeed
+      // Replace temporary post
       onPostCreated(createdPost);
 
-      // Reset form
+      // Reset form after successful publication
       setContent("");
 
       removeMedia();
@@ -269,6 +285,9 @@ function PostForm({
       if (controllerRef.current !== controller) {
         return;
       }
+
+      // Roll back temporary post
+      onPostFailed();
 
       if (controller.signal.aborted) {
         setMessage("Upload cancelled.");
@@ -291,7 +310,7 @@ function PostForm({
   }
 
   // ==========================================
-  // SUBMIT BUTTON TEXT
+  // BUTTON LABEL
   // ==========================================
 
   function getSubmitLabel(): string {
@@ -319,7 +338,6 @@ function PostForm({
         className="post-form"
         onSubmit={handleSubmit}
       >
-        {/* Post content */}
         <div className="post-input-group">
           <label
             htmlFor="post-content"
@@ -353,7 +371,6 @@ function PostForm({
           </span>
         </div>
 
-        {/* Media selection */}
         <input
           ref={fileInputRef}
           type="file"
@@ -363,7 +380,6 @@ function PostForm({
           hidden
         />
 
-        {/* Media preview */}
         {file && previewUrl && (
           <div className="media-preview">
             {file.type.startsWith("image/") ? (
@@ -410,7 +426,6 @@ function PostForm({
           </div>
         )}
 
-        {/* Upload progress */}
         {stage === "uploading" && (
           <div className="upload-progress">
             <div className="progress-header">
@@ -442,7 +457,6 @@ function PostForm({
           </div>
         )}
 
-        {/* Publishing status */}
         {stage === "publishing" && (
           <p
             className="publishing-status"
@@ -452,7 +466,6 @@ function PostForm({
           </p>
         )}
 
-        {/* Error message */}
         {error && (
           <p
             className="error-message"
@@ -462,7 +475,6 @@ function PostForm({
           </p>
         )}
 
-        {/* Success message */}
         {message && (
           <p
             className="post-form-message"
@@ -472,7 +484,6 @@ function PostForm({
           </p>
         )}
 
-        {/* Form actions */}
         <div className="post-form-actions">
           <button
             type="button"

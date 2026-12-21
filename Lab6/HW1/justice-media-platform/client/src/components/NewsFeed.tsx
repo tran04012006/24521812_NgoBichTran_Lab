@@ -4,6 +4,8 @@ import {
   useState,
 } from "react";
 
+import type { User } from "firebase/auth";
+
 import PostCard from "./PostCard";
 import PostForm from "./PostForm";
 
@@ -12,32 +14,60 @@ import {
   toggleLike,
 } from "../services/posts";
 
-import type { Post } from "../types/post";
+import type {
+  Post,
+  OptimisticPost,
+  OptimisticPostInput,
+} from "../types/post";
+
+import "../styles/optimistic.css";
 
 interface NewsFeedProps {
-  currentUserId: string | null;
+  user: User | null;
 }
 
 function NewsFeed({
-  currentUserId,
+  user,
 }: NewsFeedProps) {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const currentUserId = user?.uid ?? null;
 
-  const [loading, setLoading] = useState(true);
+  // ==========================================
+  // CONFIRMED POSTS
+  // ==========================================
 
-  const [error, setError] = useState<
-    string | null
-  >(null);
+  const [posts, setPosts] =
+    useState<Post[]>([]);
 
-  const [likeError, setLikeError] = useState<
-    string | null
-  >(null);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [pendingLikes, setPendingLikes] =
-    useState<Set<string>>(new Set());
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const [likeError, setLikeError] =
+    useState<string | null>(null);
 
   const [retryCount, setRetryCount] =
     useState(0);
+
+  // ==========================================
+  // OPTIMISTIC POST STATE
+  // ==========================================
+
+  const [pendingPost, setPendingPost] =
+    useState<OptimisticPost | null>(null);
+
+  const pendingMediaUrl =
+    useRef<string | null>(null);
+
+  // ==========================================
+  // OPTIMISTIC LIKE STATE
+  // ==========================================
+
+  const [pendingLikes, setPendingLikes] =
+    useState<Map<string, boolean>>(
+      new Map()
+    );
 
   const likeControllers = useRef(
     new Map<string, AbortController>()
@@ -85,7 +115,7 @@ function NewsFeed({
   }, [retryCount]);
 
   // ==========================================
-  // CLEAN UP LIKE REQUESTS
+  // CLEAN UP REQUESTS AND MEDIA URLS
   // ==========================================
 
   useEffect(() => {
@@ -97,11 +127,93 @@ function NewsFeed({
       });
 
       controllers.clear();
+
+      if (pendingMediaUrl.current) {
+        URL.revokeObjectURL(
+          pendingMediaUrl.current
+        );
+
+        pendingMediaUrl.current = null;
+      }
     };
   }, []);
 
   // ==========================================
-  // CREATE POST
+  // RELEASE TEMPORARY MEDIA URL
+  // ==========================================
+
+  function releasePendingMedia(): void {
+    if (pendingMediaUrl.current) {
+      URL.revokeObjectURL(
+        pendingMediaUrl.current
+      );
+
+      pendingMediaUrl.current = null;
+    }
+  }
+
+  // ==========================================
+  // CREATE TEMPORARY POST
+  // ==========================================
+
+  function handleOptimisticCreate(
+    input: OptimisticPostInput
+  ): void {
+    if (!user) {
+      return;
+    }
+
+    releasePendingMedia();
+
+    let mediaUrl = "";
+
+    if (input.file) {
+      mediaUrl = URL.createObjectURL(
+        input.file
+      );
+
+      pendingMediaUrl.current = mediaUrl;
+    }
+
+    const timestamp = new Date().toISOString();
+
+    const optimisticPost: OptimisticPost = {
+      _id: `temp-${crypto.randomUUID()}`,
+
+      authorId: user.uid,
+
+      authorName:
+        user.displayName ?? "User",
+
+      authorAvatar:
+        user.photoURL ?? "",
+
+      content: input.content,
+
+      mediaUrl,
+
+      mediaPublicId: "",
+
+      mediaType: input.file
+        ? input.file.type.startsWith("video/")
+          ? "video"
+          : "image"
+        : null,
+
+      likes: [],
+
+      createdAt: timestamp,
+
+      updatedAt: timestamp,
+
+      isPending: true,
+    };
+
+    setPendingPost(optimisticPost);
+  }
+
+  // ==========================================
+  // CONFIRM SUCCESSFUL POST
   // ==========================================
 
   function handlePostCreated(
@@ -110,7 +222,8 @@ function NewsFeed({
     setPosts((previousPosts) => {
       const remainingPosts =
         previousPosts.filter(
-          (post) => post._id !== createdPost._id
+          (post) =>
+            post._id !== createdPost._id
         );
 
       return [
@@ -118,6 +231,20 @@ function NewsFeed({
         ...remainingPosts,
       ];
     });
+
+    setPendingPost(null);
+
+    releasePendingMedia();
+  }
+
+  // ==========================================
+  // ROLLBACK FAILED POST
+  // ==========================================
+
+  function handlePostFailed(): void {
+    setPendingPost(null);
+
+    releasePendingMedia();
   }
 
   // ==========================================
@@ -126,12 +253,16 @@ function NewsFeed({
 
   function handleRetry(): void {
     setLoading(true);
+
     setError(null);
-    setRetryCount((previous) => previous + 1);
+
+    setRetryCount(
+      (previous) => previous + 1
+    );
   }
 
   // ==========================================
-  // LIKE AND UNLIKE
+  // OPTIMISTIC LIKE AND UNLIKE
   // ==========================================
 
   async function handleLike(
@@ -144,6 +275,21 @@ function NewsFeed({
       return;
     }
 
+    const currentPost = posts.find(
+      (post) => post._id === postId
+    );
+
+    if (!currentPost) {
+      return;
+    }
+
+    const currentlyLiked =
+      currentPost.likes.includes(
+        currentUserId
+      );
+
+    const nextLikedState = !currentlyLiked;
+
     const controller = new AbortController();
 
     likeControllers.current.set(
@@ -153,10 +299,11 @@ function NewsFeed({
 
     setLikeError(null);
 
+    // Display optimistic Like immediately
     setPendingLikes((previous) => {
-      const next = new Set(previous);
+      const next = new Map(previous);
 
-      next.add(postId);
+      next.set(postId, nextLikedState);
 
       return next;
     });
@@ -171,6 +318,7 @@ function NewsFeed({
         return;
       }
 
+      // Reconcile with confirmed server data
       setPosts((previousPosts) =>
         previousPosts.map((post) =>
           post._id === postId
@@ -192,8 +340,10 @@ function NewsFeed({
       if (!controller.signal.aborted) {
         likeControllers.current.delete(postId);
 
+        // Remove optimistic Like state
+        // Failure restores the confirmed state
         setPendingLikes((previous) => {
-          const next = new Set(previous);
+          const next = new Map(previous);
 
           next.delete(postId);
 
@@ -201,6 +351,36 @@ function NewsFeed({
         });
       }
     }
+  }
+
+  // ==========================================
+  // CALCULATE DISPLAYED LIKE STATE
+  // ==========================================
+
+  function getDisplayedPost(
+    post: Post
+  ): Post {
+    const pendingLike =
+      pendingLikes.get(post._id);
+
+    if (
+      pendingLike === undefined ||
+      !currentUserId
+    ) {
+      return post;
+    }
+
+    const otherLikes = post.likes.filter(
+      (uid) => uid !== currentUserId
+    );
+
+    return {
+      ...post,
+
+      likes: pendingLike
+        ? [...otherLikes, currentUserId]
+        : otherLikes,
+    };
   }
 
   // ==========================================
@@ -251,6 +431,13 @@ function NewsFeed({
   }
 
   // ==========================================
+  // DISPLAYED POST COUNT
+  // ==========================================
+
+  const displayedCount =
+    posts.length + (pendingPost ? 1 : 0);
+
+  // ==========================================
   // NEWSFEED
   // ==========================================
 
@@ -259,26 +446,29 @@ function NewsFeed({
       className="newsfeed"
       aria-labelledby="feed-heading"
     >
-      {/* Create Post */}
-      {currentUserId && (
+      {user && (
         <PostForm
+          onOptimisticCreate={
+            handleOptimisticCreate
+          }
           onPostCreated={handlePostCreated}
+          onPostFailed={handlePostFailed}
         />
       )}
 
-      {/* Feed heading */}
       <div className="feed-heading">
         <h2 id="feed-heading">
           Latest posts
         </h2>
 
         <span className="post-count">
-          {posts.length}{" "}
-          {posts.length === 1 ? "post" : "posts"}
+          {displayedCount}{" "}
+          {displayedCount === 1
+            ? "post"
+            : "posts"}
         </span>
       </div>
 
-      {/* Like error */}
       {likeError && (
         <p
           className="error-message"
@@ -288,26 +478,42 @@ function NewsFeed({
         </p>
       )}
 
-      {/* Post list */}
-      {posts.length === 0 ? (
-        <div className="feed-state">
-          <h3>No posts yet</h3>
-
-          <p>
-            New posts will appear here.
-          </p>
-        </div>
-      ) : (
-        posts.map((post) => (
-          <PostCard
-            key={post._id}
-            post={post}
-            currentUserId={currentUserId}
-            isLiking={pendingLikes.has(post._id)}
-            onLike={handleLike}
-          />
-        ))
+      {/* Optimistic post */}
+      {pendingPost && (
+        <PostCard
+          key={pendingPost._id}
+          post={pendingPost}
+          currentUserId={currentUserId}
+          isLiking={false}
+          isPending={true}
+          onLike={handleLike}
+        />
       )}
+
+      {/* Empty state */}
+      {posts.length === 0 &&
+        !pendingPost && (
+          <div className="feed-state">
+            <h3>No posts yet</h3>
+
+            <p>
+              New posts will appear here.
+            </p>
+          </div>
+        )}
+
+      {/* Confirmed posts */}
+      {posts.map((post) => (
+        <PostCard
+          key={post._id}
+          post={getDisplayedPost(post)}
+          currentUserId={currentUserId}
+          isLiking={
+            pendingLikes.has(post._id)
+          }
+          onLike={handleLike}
+        />
+      ))}
     </section>
   );
 }

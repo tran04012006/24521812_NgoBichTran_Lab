@@ -21,6 +21,15 @@ export interface Post {
   updatedAt: string;
 }
 
+export interface OptimisticPost extends Post {
+  isPending: true;
+}
+
+export interface OptimisticPostInput {
+  content: string;
+  file: File | null;
+}
+
 export interface PostsResponse {
   success: boolean;
   data: Post[];
