@@ -501,3 +501,73 @@ duplicate and out-of-order delivery, catch-up after reconnecting, and
 subscription cleanup across sign-out and sign-in. The single-post endpoint
 returned 400 for an invalid ID and 404 for a missing post. Hosted Pusher
 delivery requires valid Channels credentials in the existing environment files.
+## Task 15 - Final Verification and Submission
+
+### Objective
+Complete the final verification, documentation and
+submission of the full-stack media social platform.
+
+### Subtasks
+
+#### Project Verification
+- [ ] Verify the final project structure.
+- [ ] Verify React 19 installation.
+- [ ] Verify TypeScript strict mode.
+- [ ] Verify Express 5 installation.
+- [ ] Verify Mongoose 8 installation.
+- [ ] Verify frontend production build.
+- [ ] Verify backend production build.
+- [ ] Verify ESLint results.
+
+#### Security Verification
+- [ ] Verify environment variables are excluded from Git.
+- [ ] Verify Firebase credentials are protected.
+- [ ] Verify Cloudinary API secret is protected.
+- [ ] Verify Pusher secret is protected.
+- [ ] Verify unauthorized mutations return HTTP 401.
+- [ ] Verify zero GridFS dependencies.
+- [ ] Verify zero legacy Heroku endpoints.
+
+#### Functional Verification
+- [ ] Verify Google authentication.
+- [ ] Verify newsfeed functionality.
+- [ ] Verify Stories carousel.
+- [ ] Verify post creation.
+- [ ] Verify signed media uploads.
+- [ ] Verify real-time upload progress.
+- [ ] Verify optimistic UI updates.
+- [ ] Verify Pusher delta synchronization.
+- [ ] Verify automatic subscription cleanup.
+- [ ] Verify duplicate prevention.
+- [ ] Verify accessibility and keyboard navigation.
+- [ ] Verify zero application console warnings.
+
+#### Documentation
+- [ ] Complete README.md.
+- [ ] Document installation instructions.
+- [ ] Document environment configuration.
+- [ ] Document REST API endpoints.
+- [ ] Document application architecture.
+- [ ] Document testing instructions.
+- [ ] Update task_decomposition.md.
+
+#### Submission
+- [ ] Verify more than 10 Git commits.
+- [ ] Verify all required source files are committed.
+- [ ] Verify Part 2 Slide 30 code contracts.
+- [ ] Push the final repository to GitHub.
+- [ ] Verify repository access.
+- [ ] Submit the required repository link.
+
+### Acceptance Criteria
+- Frontend and backend production builds succeed.
+- All mandatory functionality is verified.
+- Required accessibility checks are completed.
+- No sensitive credentials are committed.
+- README.md provides sufficient setup instructions.
+- Git history contains more than 10 commits.
+- The repository is accessible to the instructor.
+- All assignment submission requirements are satisfied.
+
+### Commit
+docs: finalize project documentation and submission checklist
