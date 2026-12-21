@@ -5,6 +5,7 @@ import { getIdToken } from "./auth";
 import type {
   Post,
   PostsResponse,
+  SinglePostResponse,
   CreatePostInput,
   CreatePostResponse,
   ToggleLikeResponse,
@@ -34,7 +35,7 @@ async function getErrorMessage(
 }
 
 // ==========================================
-// GET POSTS
+// GET ALL POSTS
 // ==========================================
 
 export async function getPosts(
@@ -43,6 +44,7 @@ export async function getPosts(
   const response = await fetch(POSTS_URL, {
     method: "GET",
     signal,
+    cache: "no-store",
   });
 
   if (!response.ok) {
@@ -52,6 +54,35 @@ export async function getPosts(
   }
 
   const result: PostsResponse =
+    await response.json();
+
+  return result.data;
+}
+
+// ==========================================
+// GET ONE CHANGED POST
+// ==========================================
+
+export async function getPostById(
+  postId: string,
+  signal?: AbortSignal
+): Promise<Post> {
+  const response = await fetch(
+    `${POSTS_URL}/${encodeURIComponent(postId)}`,
+    {
+      method: "GET",
+      signal,
+      cache: "no-store",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response)
+    );
+  }
+
+  const result: SinglePostResponse =
     await response.json();
 
   return result.data;

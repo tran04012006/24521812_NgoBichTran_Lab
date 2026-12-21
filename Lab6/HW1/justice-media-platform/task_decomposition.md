@@ -455,3 +455,49 @@ outside this test run.
 
 ### Commit
 feat: implement optimistic post creation and like updates with rollback
+
+## Task 13 - Pusher Real-Time Integration
+
+### Objective
+Implement real-time newsfeed synchronization using Pusher
+with delta updates, automatic cleanup and duplicate prevention.
+
+### Subtasks
+- [x] Configure Pusher backend SDK.
+- [x] Configure Pusher frontend SDK.
+- [x] Define consistent channel and event names.
+- [x] Publish events after successful post creation.
+- [x] Publish events after successful Like operations.
+- [x] Publish events after successful Unlike operations.
+- [x] Implement React Pusher subscription hook.
+- [x] Retrieve only changed posts during normal synchronization.
+- [x] Prevent duplicate posts using MongoDB _id.
+- [x] Prevent outdated events from replacing newer data.
+- [x] Preserve optimistic UI functionality.
+- [x] Implement automatic event listener cleanup.
+- [x] Implement channel unsubscription.
+- [x] Implement WebSocket disconnection cleanup.
+- [x] Synchronize missed changes after reconnection.
+- [x] Test synchronization using multiple browser windows.
+
+### Acceptance Criteria
+- New posts appear across connected browsers.
+- Like and Unlike changes synchronize automatically.
+- Normal events do not reload the entire newsfeed.
+- Duplicate events do not create duplicate posts.
+- Older post versions cannot overwrite newer versions.
+- Optimistic posts reconcile correctly.
+- Event listeners are removed on component unmount.
+- Pusher credentials remain secure.
+- React Strict Mode does not leave duplicate subscriptions.
+- TypeScript compilation succeeds.
+
+### Verification
+Both TypeScript builds and frontend lint passed. Two browser sessions used the
+Pusher SDKs with a local Channels-compatible WebSocket service, Firebase test
+users, the Express API, and an isolated MongoDB instance. Tests verified
+single-post reads, per-user Like and Unlike counts, optimistic reconciliation,
+duplicate and out-of-order delivery, catch-up after reconnecting, and
+subscription cleanup across sign-out and sign-in. The single-post endpoint
+returned 400 for an invalid ID and 404 for a missing post. Hosted Pusher
+delivery requires valid Channels credentials in the existing environment files.

@@ -5,7 +5,13 @@ import type {
 
 import { Post } from "../models/Post.js";
 
-import { cloudinary } from "../config/cloudinary.js";
+import {
+  cloudinary,
+} from "../config/cloudinary.js";
+
+import {
+  publishPostEvent,
+} from "../config/pusher.js";
 
 import {
   createPostSchema,
@@ -94,7 +100,10 @@ export async function getPosts(
 ): Promise<void> {
   try {
     const posts = await Post.find()
-      .sort({ createdAt: -1, _id: -1 })
+      .sort({
+        createdAt: -1,
+        _id: -1,
+      })
       .lean();
 
     res.status(200).json({
@@ -105,6 +114,53 @@ export async function getPosts(
     res.status(500).json({
       success: false,
       message: "Failed to retrieve posts",
+    });
+  }
+}
+
+// ==========================================
+// GET /api/v2/posts/:id
+// ==========================================
+
+export async function getPostById(
+  req: Request,
+  res: Response
+): Promise<void> {
+  const validation = postIdSchema.safeParse(
+    req.params
+  );
+
+  if (!validation.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid post ID",
+    });
+
+    return;
+  }
+
+  try {
+    const post = await Post.findById(
+      validation.data.id
+    ).lean();
+
+    if (!post) {
+      res.status(404).json({
+        success: false,
+        message: "Post not found",
+      });
+
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: post,
+    });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve post",
     });
   }
 }
@@ -185,13 +241,17 @@ export async function createPost(
 
     const post = await Post.create({
       authorId: user.uid,
+
       authorName: displayName || "User",
+
       authorAvatar: avatar,
 
       content,
 
       mediaUrl: mediaUrl ?? "",
+
       mediaPublicId: mediaPublicId ?? "",
+
       mediaType: mediaType ?? null,
 
       likes: [],
@@ -202,6 +262,11 @@ export async function createPost(
       message: "Post created successfully",
       data: post,
     });
+
+    void publishPostEvent(
+      "post-created",
+      post._id.toString()
+    );
   } catch {
     res.status(500).json({
       success: false,
@@ -259,12 +324,14 @@ export async function toggleLike(
                     "$likes",
                   ],
                 },
+
                 {
                   $setDifference: [
                     "$likes",
                     { $literal: [userId] },
                   ],
                 },
+
                 {
                   $setUnion: [
                     "$likes",
@@ -273,11 +340,23 @@ export async function toggleLike(
                 },
               ],
             },
+
+            __v: {
+              $add: [
+                {
+                  $ifNull: ["$__v", 0],
+                },
+                1,
+              ],
+            },
+
+            updatedAt: "$$NOW",
           },
         },
       ],
       {
         new: true,
+        timestamps: false,
       }
     );
 
@@ -294,13 +373,22 @@ export async function toggleLike(
 
     res.status(200).json({
       success: true,
+
       message: liked
         ? "Post liked successfully"
         : "Post unliked successfully",
+
       liked,
+
       likesCount: post.likes.length,
+
       data: post,
     });
+
+    void publishPostEvent(
+      "post-updated",
+      post._id.toString()
+    );
   } catch {
     res.status(500).json({
       success: false,

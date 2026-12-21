@@ -19,6 +19,8 @@ export interface Post {
 
   createdAt: string;
   updatedAt: string;
+
+  __v?: number;
 }
 
 export interface OptimisticPost extends Post {
@@ -33,6 +35,11 @@ export interface OptimisticPostInput {
 export interface PostsResponse {
   success: boolean;
   data: Post[];
+}
+
+export interface SinglePostResponse {
+  success: boolean;
+  data: Post;
 }
 
 export type CreatePostInput = {
@@ -51,6 +58,10 @@ export interface ToggleLikeResponse {
   liked: boolean;
   likesCount: number;
   data: Post;
+}
+
+export interface PostEvent {
+  postId: string;
 }
 
 export interface ApiError {

@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getPosts,
+  getPostById,
   createPost,
   toggleLike,
 } from "../controllers/post.controller.js";
@@ -9,6 +10,8 @@ import {
 const postRouter = Router();
 
 postRouter.get("/", getPosts);
+
+postRouter.get("/:id", getPostById);
 
 postRouter.post("/", createPost);
 

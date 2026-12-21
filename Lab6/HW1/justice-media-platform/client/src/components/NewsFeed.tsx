@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -8,6 +9,8 @@ import type { User } from "firebase/auth";
 
 import PostCard from "./PostCard";
 import PostForm from "./PostForm";
+
+import { usePusher } from "../hooks/usePusher";
 
 import {
   getPosts,
@@ -24,6 +27,55 @@ import "../styles/optimistic.css";
 
 interface NewsFeedProps {
   user: User | null;
+}
+
+// ==========================================
+// MERGE POSTS WITHOUT DUPLICATES
+// ==========================================
+
+function mergePosts(
+  currentPosts: Post[],
+  incomingPosts: Post[]
+): Post[] {
+  const postMap = new Map<string, Post>();
+
+  for (const post of currentPosts) {
+    postMap.set(post._id, post);
+  }
+
+  for (const incoming of incomingPosts) {
+    const existing = postMap.get(
+      incoming._id
+    );
+
+    if (!existing) {
+      postMap.set(
+        incoming._id,
+        incoming
+      );
+
+      continue;
+    }
+
+    const currentVersion =
+      existing.__v ?? 0;
+
+    const incomingVersion =
+      incoming.__v ?? 0;
+
+    if (incomingVersion > currentVersion) {
+      postMap.set(
+        incoming._id,
+        incoming
+      );
+    }
+  }
+
+  return Array.from(postMap.values()).sort(
+    (a, b) =>
+      b.createdAt.localeCompare(a.createdAt) ||
+      b._id.localeCompare(a._id)
+  );
 }
 
 function NewsFeed({
@@ -47,6 +99,9 @@ function NewsFeed({
   const [likeError, setLikeError] =
     useState<string | null>(null);
 
+  const [syncError, setSyncError] =
+    useState<string | null>(null);
+
   const [retryCount, setRetryCount] =
     useState(0);
 
@@ -59,6 +114,13 @@ function NewsFeed({
 
   const pendingMediaUrl =
     useRef<string | null>(null);
+
+  const publicationPending = useRef(false);
+  const hasSnapshot = useRef(false);
+
+  const deferredPosts = useRef(
+    new Map<string, Post>()
+  );
 
   // ==========================================
   // OPTIMISTIC LIKE STATE
@@ -74,7 +136,78 @@ function NewsFeed({
   );
 
   // ==========================================
-  // RETRIEVE POSTS
+  // RECEIVE REAL-TIME POSTS
+  // ==========================================
+
+  const handlePostsReceived = useCallback(
+    (incomingPosts: Post[], source: "delta" | "snapshot"): void => {
+      const immediatePosts: Post[] = [];
+
+      for (const post of incomingPosts) {
+        // Delay own events during publication
+        if (
+          publicationPending.current &&
+          post.authorId === currentUserId
+        ) {
+          const existing =
+            deferredPosts.current.get(
+              post._id
+            );
+
+          if (
+            !existing ||
+            (post.__v ?? 0) >
+              (existing.__v ?? 0)
+          ) {
+            deferredPosts.current.set(
+              post._id,
+              post
+            );
+          }
+
+          continue;
+        }
+
+        immediatePosts.push(post);
+      }
+
+      if (immediatePosts.length > 0) {
+        setPosts((previous) =>
+          mergePosts(
+            previous,
+            immediatePosts
+          )
+        );
+      }
+
+      setSyncError(null);
+      if (source === "snapshot") {
+        hasSnapshot.current = true;
+        setError(null);
+        setLoading(false);
+      }
+    },
+    [currentUserId]
+  );
+
+  const handleSyncError = useCallback(
+    (message: string): void => {
+      setSyncError(message);
+    },
+    []
+  );
+
+  // ==========================================
+  // PUSHER SUBSCRIPTION
+  // ==========================================
+
+  usePusher({
+    onPostsReceived: handlePostsReceived,
+    onSyncError: handleSyncError,
+  });
+
+  // ==========================================
+  // INITIAL REST API REQUEST
   // ==========================================
 
   useEffect(() => {
@@ -87,11 +220,10 @@ function NewsFeed({
         );
 
         if (!controller.signal.aborted) {
-          setPosts(data);
-          setError(null);
+          handlePostsReceived(data, "snapshot");
         }
       } catch (error: unknown) {
-        if (controller.signal.aborted) {
+        if (controller.signal.aborted || hasSnapshot.current) {
           return;
         }
 
@@ -112,14 +244,16 @@ function NewsFeed({
     return () => {
       controller.abort();
     };
-  }, [retryCount]);
+  }, [retryCount, handlePostsReceived]);
 
   // ==========================================
-  // CLEAN UP REQUESTS AND MEDIA URLS
+  // CLEANUP
   // ==========================================
 
   useEffect(() => {
     const controllers = likeControllers.current;
+
+    const deferred = deferredPosts.current;
 
     return () => {
       controllers.forEach((controller) => {
@@ -127,6 +261,8 @@ function NewsFeed({
       });
 
       controllers.clear();
+
+      deferred.clear();
 
       if (pendingMediaUrl.current) {
         URL.revokeObjectURL(
@@ -139,7 +275,7 @@ function NewsFeed({
   }, []);
 
   // ==========================================
-  // RELEASE TEMPORARY MEDIA URL
+  // RELEASE TEMPORARY MEDIA
   // ==========================================
 
   function releasePendingMedia(): void {
@@ -153,7 +289,7 @@ function NewsFeed({
   }
 
   // ==========================================
-  // CREATE TEMPORARY POST
+  // CREATE OPTIMISTIC POST
   // ==========================================
 
   function handleOptimisticCreate(
@@ -162,6 +298,8 @@ function NewsFeed({
     if (!user) {
       return;
     }
+
+    publicationPending.current = true;
 
     releasePendingMedia();
 
@@ -213,24 +351,32 @@ function NewsFeed({
   }
 
   // ==========================================
-  // CONFIRM SUCCESSFUL POST
+  // RECONCILE REAL-TIME EVENTS
   // ==========================================
 
-  function handlePostCreated(
-    createdPost: Post
+  function finishPublication(
+    confirmedPost?: Post
   ): void {
-    setPosts((previousPosts) => {
-      const remainingPosts =
-        previousPosts.filter(
-          (post) =>
-            post._id !== createdPost._id
-        );
+    publicationPending.current = false;
 
-      return [
-        createdPost,
-        ...remainingPosts,
-      ];
-    });
+    const receivedPosts = Array.from(
+      deferredPosts.current.values()
+    );
+
+    deferredPosts.current.clear();
+
+    if (confirmedPost) {
+      receivedPosts.push(confirmedPost);
+    }
+
+    if (receivedPosts.length > 0) {
+      setPosts((previous) =>
+        mergePosts(
+          previous,
+          receivedPosts
+        )
+      );
+    }
 
     setPendingPost(null);
 
@@ -238,13 +384,21 @@ function NewsFeed({
   }
 
   // ==========================================
+  // CONFIRM POST
+  // ==========================================
+
+  function handlePostCreated(
+    createdPost: Post
+  ): void {
+    finishPublication(createdPost);
+  }
+
+  // ==========================================
   // ROLLBACK FAILED POST
   // ==========================================
 
   function handlePostFailed(): void {
-    setPendingPost(null);
-
-    releasePendingMedia();
+    finishPublication();
   }
 
   // ==========================================
@@ -299,7 +453,6 @@ function NewsFeed({
 
     setLikeError(null);
 
-    // Display optimistic Like immediately
     setPendingLikes((previous) => {
       const next = new Map(previous);
 
@@ -318,12 +471,10 @@ function NewsFeed({
         return;
       }
 
-      // Reconcile with confirmed server data
-      setPosts((previousPosts) =>
-        previousPosts.map((post) =>
-          post._id === postId
-            ? updatedPost
-            : post
+      setPosts((previous) =>
+        mergePosts(
+          previous,
+          [updatedPost]
         )
       );
     } catch (error: unknown) {
@@ -340,8 +491,6 @@ function NewsFeed({
       if (!controller.signal.aborted) {
         likeControllers.current.delete(postId);
 
-        // Remove optimistic Like state
-        // Failure restores the confirmed state
         setPendingLikes((previous) => {
           const next = new Map(previous);
 
@@ -354,7 +503,7 @@ function NewsFeed({
   }
 
   // ==========================================
-  // CALCULATE DISPLAYED LIKE STATE
+  // DISPLAY OPTIMISTIC LIKE STATE
   // ==========================================
 
   function getDisplayedPost(
@@ -430,10 +579,6 @@ function NewsFeed({
     );
   }
 
-  // ==========================================
-  // DISPLAYED POST COUNT
-  // ==========================================
-
   const displayedCount =
     posts.length + (pendingPost ? 1 : 0);
 
@@ -469,6 +614,15 @@ function NewsFeed({
         </span>
       </div>
 
+      {syncError && (
+        <p
+          className="error-message"
+          role="status"
+        >
+          {syncError}
+        </p>
+      )}
+
       {likeError && (
         <p
           className="error-message"
@@ -478,7 +632,6 @@ function NewsFeed({
         </p>
       )}
 
-      {/* Optimistic post */}
       {pendingPost && (
         <PostCard
           key={pendingPost._id}
@@ -490,7 +643,6 @@ function NewsFeed({
         />
       )}
 
-      {/* Empty state */}
       {posts.length === 0 &&
         !pendingPost && (
           <div className="feed-state">
@@ -502,7 +654,6 @@ function NewsFeed({
           </div>
         )}
 
-      {/* Confirmed posts */}
       {posts.map((post) => (
         <PostCard
           key={post._id}
