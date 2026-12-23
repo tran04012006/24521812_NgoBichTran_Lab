@@ -1,0 +1,320 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: "Inter", sans-serif;
+  color: #f1f5f9;
+  background: #0b1120;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #0b1120;
+}
+
+.dashboard {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4ade80;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  background: #4ade80;
+  border-radius: 50%;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 22px;
+  background: #151f32;
+  border: 1px solid #26364d;
+  border-radius: 12px;
+}
+
+.stat-card.danger {
+  border-color: #713b42;
+}
+
+.stat-title {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.stat-card h2 {
+  font-size: 27px;
+  margin: 14px 0 8px;
+}
+
+.stat-description {
+  color: #64748b;
+  font-size: 12px;
+  margin: 0;
+}
+
+.panel {
+  background: #151f32;
+  border: 1px solid #26364d;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.section-heading h2,
+.reaction-panel h2 {
+  margin: 6px 0;
+  font-size: 20px;
+}
+
+.section-heading .eyebrow,
+.reaction-panel .eyebrow {
+  margin: 0;
+}
+
+.match-history {
+  display: flex;
+  gap: 12px;
+}
+
+.result {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.result-w {
+  color: #4ade80;
+  background: #14532d;
+}
+
+.result-d {
+  color: #facc15;
+  background: #713f12;
+}
+
+.result-l {
+  color: #f87171;
+  background: #7f1d1d;
+}
+
+.history-description {
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 0;
+  margin-top: 16px;
+}
+
+.table-label {
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: #64748b;
+  font-size: 11px;
+  padding: 13px 10px;
+  border-bottom: 1px solid #334155;
+}
+
+td {
+  padding: 13px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #26364d;
+}
+
+.club-name {
+  font-weight: 600;
+}
+
+.points {
+  font-weight: 800;
+}
+
+.man-dan-row {
+  background: #3f2029;
+}
+
+.man-dan-row td {
+  color: #fca5a5;
+  font-weight: 800;
+}
+
+.relegation-row td:first-child {
+  border-left: 3px solid #ef4444;
+}
+
+.table-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 20px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.table-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.table-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.legend-safe {
+  background: #22c55e;
+}
+
+.legend-relegation {
+  background: #ef4444;
+}
+
+.legend-highlight {
+  background: #fca5a5;
+}
+
+.reaction-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-color: #713b42;
+}
+
+.reaction-panel p:last-child {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.reaction-icon {
+  font-size: 36px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  color: #475569;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-top: 32px;
+}
+
+@media (max-width: 850px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .dashboard {
+    padding: 24px 14px;
+  }
+
+  .header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-card h2 {
+    font-size: 21px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  footer {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
