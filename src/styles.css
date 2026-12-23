@@ -305,3 +305,9 @@ footer {
 footer p {
   margin-top: 7px;
 }
+
+.reaction-likes {
+  margin-top: 8px;
+  color: #38d9a9;
+  font-weight: 700;
+}
