@@ -4,3 +4,9 @@ dist/
 .env.*
 !.env.example
 *.local
+
+lighthouse-reports/
+playwright-report/
+test-results/
+coverage/
+.lighthouseci/
