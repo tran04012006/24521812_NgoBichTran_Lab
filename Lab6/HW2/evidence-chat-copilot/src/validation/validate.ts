@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import {
   caseInput,
   type CaseInput
@@ -13,126 +12,123 @@ export function validateInput<
   S extends z.ZodType
 >(
   schema: S,
-
   raw: unknown
 ) {
-  // Validate external input.
-
   const parsed = schema.safeParse(raw);
 
-  // Return validated data.
-
+  // Return validated input.
   if (parsed.success) {
     return {
       ok: true,
-
       data: parsed.data
     } as const;
   }
 
-  // Convert Zod validation issues into
-  // standardized field-level errors.
-
+  // Return controlled field-level errors.
+  // Avoid exposing raw external values.
   const issues = parsed.error.issues.map(
     (issue) => ({
       field: issue.path.join(".") || "$",
-
       code: issue.code,
-
       message:
         issue.code === "unrecognized_keys"
           ? "Remove unexpected fields."
-          : issue.message
+          : "Check the field format and length."
     })
   );
 
-  // Return structured validation failure.
-
   return {
     ok: false,
-
     error: {
       code: "INVALID_INPUT",
-
       message: "Check the supplied fields.",
-
       issues
     }
   } as const;
 }
 
 // ========================================
-// 2. Shared read-only tool contract
+// 2. Required read-only result structure
+// ========================================
+
+type ReadResult =
+  | {
+      ok: true;
+      data: CaseInput;
+    }
+  | {
+      ok: false;
+    };
+
+// ========================================
+// 3. Shared read-only tool contract
 // ========================================
 
 export function readContract<
-  S extends z.ZodType
+  S extends z.ZodType<ReadResult>
 >(
   output: S,
-
   service: (
     id: CaseInput["caseId"]
   ) => unknown
 ) {
   return {
     // Generate JSON input schema.
-
     inputSchema: z.toJSONSchema(caseInput),
 
     // Generate JSON output schema.
-
     outputSchema: {
       type: "object",
-
       ...z.toJSONSchema(output)
     },
 
-    // Read-only behavior.
-
+    // Declare read-only behavior and
+    // identify untrusted evidence content.
     annotations: {
-      readOnlyHint: true
+      readOnlyHint: true,
+      untrustedContentHint: true
     } as const,
 
     // ====================================
-    // Shared execution function
+    // 4. Controlled tool execution
     // ====================================
 
     async execute(raw: unknown) {
-      // Validate incoming arguments.
-
+      // Validate agent arguments.
       const input = validateInput(
         caseInput,
-
         raw
       );
 
-      // Prevent invalid input from reaching
-      // the business service.
-
+      // Reject invalid input immediately.
       if (!input.ok) {
         return input;
       }
 
-      // Execute shared business logic.
+      const id = input.data.caseId;
 
+      // Execute the predefined service.
       const result = output.safeParse(
-        service(input.data.caseId)
+        service(id)
       );
 
-      // Return validated service result.
-
-      if (result.success) {
+      // Verify successful responses belong
+      // to the requested evidence case.
+      if (
+        result.success &&
+        (
+          !result.data.ok ||
+          result.data.data.caseId === id
+        )
+      ) {
         return result.data;
       }
 
-      // Handle unexpected service output.
-
+      // Reject invalid or mismatched data.
       return {
         ok: false,
-
         error: {
           code: "INVALID_OUTPUT",
-
           message:
             "Evidence response failed validation."
         }

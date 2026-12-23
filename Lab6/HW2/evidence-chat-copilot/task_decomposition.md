@@ -776,9 +776,85 @@
 
 - [x] Commit interactive chat copilot.
 
+### Task 12 — Prompt Injection Defense and Input Sanitization
+
+#### 12.1. Trusted instruction boundaries
+
+- [x] Separate user commands from evidence content.
+- [x] Prevent evidence text from triggering tool execution.
+- [x] Prevent saved draft content from triggering commands.
+- [x] Prevent tool responses from becoming instructions.
+- [x] Define permitted chat commands.
+- [x] Reject unsupported and compound commands.
+
+#### 12.2. Input sanitization
+
+- [x] Enforce chat input length limits.
+- [x] Validate appeal title length.
+- [x] Validate appeal reason length.
+- [x] Reject empty and whitespace-only input.
+- [x] Reject unsupported control characters.
+- [x] Reject deceptive bidirectional formatting.
+- [x] Reject HTML-like appeal input.
+- [x] Preserve legitimate multiline appeal reasons.
+- [x] Preserve Vietnamese appeal text.
+
+#### 12.3. Untrusted evidence handling
+
+- [x] Mark evidence tool outputs as untrusted content.
+- [x] Validate evidence response structure.
+- [x] Verify returned case ID matches requested case ID.
+- [x] Prevent raw error messages from entering appeal drafts.
+- [x] Use application-controlled coverage explanations.
+- [x] Reject malformed service responses.
+
+#### 12.4. Safe rendering
+
+- [x] Render conversation content using React text.
+- [x] Avoid dangerouslySetInnerHTML.
+- [x] Avoid dynamic HTML interpretation.
+- [x] Validate stored drafts before rendering.
+- [x] Isolate external text direction.
+- [x] Skip invalid LocalStorage records.
+
+#### 12.5. Unauthorized tool execution prevention
+
+- [x] Replace keyword-based execution with command allowlisting.
+- [x] Prevent arbitrary tool selection.
+- [x] Prevent agent-controlled method names.
+- [x] Prevent chat messages from directly approving drafts.
+- [x] Require explicit Review draft interaction.
+- [x] Preserve human-in-the-loop consent.
+
+#### 12.6. Zero silent mutations
+
+- [x] Prevent persistence during draft generation.
+- [x] Prevent persistence during evidence retrieval.
+- [x] Prevent persistence after invalid input.
+- [x] Preserve approved content snapshots.
+- [x] Preserve fail-closed behavior.
+- [x] Preserve cancellation and abort handling.
+
+#### 12.7. Verification
+
+- [x] Test unsupported command rejection.
+- [x] Test compound command rejection.
+- [x] Test invalid HTML-like input.
+- [x] Test control character rejection.
+- [x] Test cross-case response rejection.
+- [x] Test unauthorized approval fields.
+- [x] Test malformed stored drafts.
+- [x] Test legitimate Vietnamese content.
+- [x] Verify zero silent mutations.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 12.8. Version control
+
+- [x] Commit prompt injection defense and input sanitization.
+
 ## Remaining tasks
 
-- [ ] 12. Prompt injection defense and input sanitization
 - [ ] 13. Agent discovery and crawler policies
 - [ ] 14. Integration and acceptance tests
 - [ ] 15. Deployment, README and two-column code contract

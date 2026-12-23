@@ -6,7 +6,6 @@ import { z } from "zod";
 
 export const caseIdSchema = z.templateLiteral([
   "CASE-",
-
   z.string().regex(/^[0-9]{3}$/)
 ]);
 
@@ -27,35 +26,74 @@ export type CaseInput = z.infer<
 >;
 
 // ========================================
-// 4. Reusable text validation
+// 4. Plain-text safety constraints
 // ========================================
 
-const text = (limit: number) =>
-  z
+// Single-line appeal titles.
+//
+// Reject:
+// - Angle brackets
+// - ASCII control characters
+// - Unsupported invisible characters
+// - Bidirectional formatting controls
+// - Line and paragraph separators
+const titleText =
+  /^[^<>\x00-\x1F\x7F-\x9F\u200B\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]*$/;
+
+// Multiline appeal reasons.
+//
+// Permit ordinary line feed characters.
+// Reject other unsupported controls.
+const bodyText =
+  /^[^<>\x00-\x09\x0B-\x1F\x7F-\x9F\u200B\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]*$/;
+
+// ========================================
+// 5. Reusable safe text validation
+// ========================================
+
+function text(
+  limit: number,
+  allowed: RegExp
+) {
+  return z
     .string()
     .min(1)
     .max(limit)
-    .regex(/\S/);
+    .regex(
+      /\S/,
+      "Enter visible text."
+    )
+    .regex(
+      allowed,
+      "Remove angle brackets or unsupported control characters."
+    );
+}
 
 // ========================================
-// 5. Appeal input schema
+// 6. Strict appeal input schema
 // ========================================
 
 export const appealInput = caseInput.extend({
-  title: text(120),
+  title: text(
+    120,
+    titleText
+  ),
 
-  reason: text(2000)
+  reason: text(
+    2000,
+    bodyText
+  )
 });
 
 // ========================================
-// 6. Appeal JSON Schema
+// 7. Appeal JSON input schema
 // ========================================
 
 export const appealInputSchema =
   z.toJSONSchema(appealInput);
 
 // ========================================
-// 7. Appeal input type
+// 8. Appeal input type
 // ========================================
 
 export type AppealInput = z.infer<
@@ -63,19 +101,17 @@ export type AppealInput = z.infer<
 >;
 
 // ========================================
-// 8. Field-level validation issue
+// 9. Structured validation issue
 // ========================================
 
 const issue = z.strictObject({
   field: z.string(),
-
   code: z.string(),
-
   message: z.string()
 });
 
 // ========================================
-// 9. Shared response schema factory
+// 10. Shared response schema factory
 // ========================================
 
 function response<
@@ -83,30 +119,24 @@ function response<
   const C extends string[]
 >(
   data: T,
-
   codes: C
 ) {
   return z.discriminatedUnion("ok", [
     // Successful response.
-
     z.strictObject({
       ok: z.literal(true),
-
       data
     }),
 
     // Error response.
-
     z.strictObject({
       ok: z.literal(false),
-
       error: z.strictObject({
         code: z.enum([
           "INVALID_INPUT",
           "INVALID_OUTPUT",
           "INVALID_ID",
           "NOT_FOUND",
-
           ...codes
         ]),
 
@@ -123,7 +153,7 @@ function response<
 }
 
 // ========================================
-// 10. Telemetry output schema
+// 11. Telemetry output schema
 // ========================================
 
 export const telemetryOutput = response(
@@ -154,7 +184,7 @@ export const telemetryOutput = response(
 );
 
 // ========================================
-// 11. UTC timestamp schema
+// 12. UTC timestamp schema
 // ========================================
 
 const timestamp = z.iso.datetime({
@@ -162,7 +192,7 @@ const timestamp = z.iso.datetime({
 });
 
 // ========================================
-// 12. Timeline output schema
+// 13. Timeline output schema
 // ========================================
 
 export const timelineOutput = response(

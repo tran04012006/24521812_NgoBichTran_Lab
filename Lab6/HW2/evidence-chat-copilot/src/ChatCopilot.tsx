@@ -1,25 +1,21 @@
 import type { z } from "zod";
-
 import {
   useEffect,
   useRef,
   useState
 } from "react";
-
 import {
   queryEvidenceTelemetryTool as telemetry
 } from "./tools/queryEvidenceTelemetry";
-
 import {
   compareBanTimelineTool as timeline
 } from "./tools/compareBanTimeline";
-
 import {
   draftCommunityAppealTool as appeal,
   draftPrefix,
   draftSchema
 } from "./tools/draftCommunityAppeal";
-
+import { appealInput } from "./validation/schemas";
 import "./chat.css";
 
 // ========================================
@@ -28,40 +24,108 @@ import "./chat.css";
 
 type Message = {
   from: "You" | "Copilot";
-
   text: string;
-
   code?: string;
 };
 
 type Failure = {
   code: string;
-
   message: string;
 };
 
-type Draft = z.infer<typeof draftSchema>;
+type Draft = z.infer<
+  typeof draftSchema
+>;
 
 // ========================================
-// 2. Retrieve stored appeal drafts
+// 2. Trusted command allowlist
+// ========================================
+
+function command(text: string) {
+  // Restrict command length and characters.
+  if (
+    text.length > 500 ||
+    /[^a-zA-Z0-9 ?.!-]/.test(text)
+  ) {
+    return null;
+  }
+
+  // Normalize supported command formatting.
+  const q = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.?!]$/, "")
+    .replace(/ +/g, " ");
+
+  // Telemetry commands.
+  if (
+    /^(show |check |what is )?(my )?(telemetry|fps|stability|recoil|desync)$/
+      .test(q)
+  ) {
+    return "metrics";
+  }
+
+  // Timeline commands.
+  if (
+    /^(compare |check |show )?(the )?(ban |handcam )?(timeline|handcam|frames|timestamp)$/
+      .test(q)
+  ) {
+    return "timing";
+  }
+
+  // Combined evidence commands.
+  if (
+    /^(summary|evidence|(show|summarize) (my )?evidence)$/
+      .test(q)
+  ) {
+    return "summary";
+  }
+
+  // Appeal preparation commands.
+  // These only prepare editable content.
+  if (
+    /^(draft|prepare|write|create) (an? )?(community )?appeal$/
+      .test(q)
+  ) {
+    return "draft";
+  }
+
+  // Reject every unsupported command.
+  return null;
+}
+
+// ========================================
+// 3. Application-controlled explanations
+// ========================================
+
+const coverage = new Map([
+  [
+    "AFTER_END",
+    "The recording ended at or before the ban."
+  ],
+  [
+    "BEFORE_START",
+    "The ban occurred before the recording started."
+  ]
+]);
+
+// ========================================
+// 4. Safely retrieve stored drafts
 // ========================================
 
 function loadDrafts(caseId: string) {
   const drafts: Draft[] = [];
-
   let warning = "";
 
   try {
     for (const key of Object.keys(localStorage)) {
-      // Ignore unrelated application data.
-
+      // Only read application-owned records.
       if (!key.startsWith(draftPrefix)) {
         continue;
       }
 
       try {
-        // Parse and validate stored draft.
-
+        // Treat LocalStorage as untrusted data.
         const item = draftSchema.parse(
           JSON.parse(
             localStorage.getItem(key) ?? "null"
@@ -69,13 +133,13 @@ function loadDrafts(caseId: string) {
         );
 
         // Verify storage key consistency.
-
-        if (key !== draftPrefix + item.draftId) {
+        if (
+          key !== draftPrefix + item.draftId
+        ) {
           throw new Error();
         }
 
-        // Only display drafts for current case.
-
+        // Restrict drafts to selected case.
         if (item.caseId === caseId) {
           drafts.push(item);
         }
@@ -89,22 +153,18 @@ function loadDrafts(caseId: string) {
       "Browser storage is unavailable.";
   }
 
-  // Display newest drafts first.
-
+  // Sort newest drafts first.
   drafts.sort((a, b) =>
     b.createdAtUtc.localeCompare(
       a.createdAtUtc
     )
   );
 
-  return {
-    drafts,
-    warning
-  };
+  return { drafts, warning };
 }
 
 // ========================================
-// 3. Chat copilot component
+// 5. Chat copilot component
 // ========================================
 
 export function ChatCopilot({
@@ -112,80 +172,60 @@ export function ChatCopilot({
 }: {
   caseId: string;
 }) {
-  // ======================================
-  // 3.1. Conversation state
-  // ======================================
-
+  // Conversation state.
   const [messages, setMessages] =
     useState<Message[]>([]);
-
   const [input, setInput] = useState("");
 
-  // ======================================
-  // 3.2. Appeal editor state
-  // ======================================
-
+  // Appeal editor state.
   const [editor, setEditor] = useState<{
     title: string;
-
     reason: string;
   } | null>(null);
 
-  // ======================================
-  // 3.3. Loading state
-  // ======================================
-
+  // Loading state.
   const [busy, setBusy] = useState("");
 
-  // ======================================
-  // 3.4. Saved draft state
-  // ======================================
-
+  // Saved draft state.
   const [saved, setSaved] = useState(
     () => loadDrafts(caseId)
   );
 
-  // ======================================
-  // 3.5. DOM and request references
-  // ======================================
-
+  // DOM and request references.
   const log = useRef<HTMLDivElement>(null);
-
   const active =
     useRef<AbortController | null>(null);
 
   // ======================================
-  // 4. Storage synchronization and cleanup
+  // 6. Lifecycle management
   // ======================================
 
   useEffect(() => {
     const refresh = () => {
-      setSaved(loadDrafts(caseId));
+      setSaved(
+        loadDrafts(caseId)
+      );
     };
 
     window.addEventListener(
       "storage",
-
       refresh
     );
 
     return () => {
-      // Cancel pending consent operations.
-
+      // Abort pending operations.
       active.current?.abort();
 
-      // Remove event listener.
-
+      // Remove storage listener.
       window.removeEventListener(
         "storage",
-
         refresh
       );
     };
   }, [caseId]);
 
   // ======================================
-  // 5. Automatic message scrolling
+  // 7. Automatic message scrolling
   // ======================================
 
   useEffect(() => {
@@ -196,108 +236,138 @@ export function ChatCopilot({
   }, [messages, busy]);
 
   // ======================================
-  // 6. Append copilot response
+  // 8. Append copilot response
   // ======================================
 
   function say(
     text: string,
-
     code?: string
   ) {
     setMessages((m) => [
       ...m,
-
-      {
-        from: "Copilot",
-
-        text,
-
-        code
-      }
+      { from: "Copilot", text, code }
     ]);
   }
 
   // ======================================
-  // 7. Structured error handling
+  // 9. Safe error presentation
   // ======================================
 
   function error(e: Failure) {
-    say(
-      e.code === "CANCELLED"
-        ? "Cancelled. Your text is still editable."
-        : e.message,
+    const message =
+      coverage.get(e.code) ??
+      (
+        e.code === "CANCELLED"
+          ? "Cancelled. Your text is still editable."
+          : "The request could not be completed. Check the case and try again."
+      );
 
+    say(
+      message,
       e.code
     );
   }
 
   // ======================================
-  // 8. Chat command execution
+  // 10. Controlled command execution
   // ======================================
 
   async function run(
     text: string,
-
     review = false
   ) {
-    const q = text.trim();
-
-    // Prevent empty messages and
-    // concurrent tool execution.
-
-    if (!q || active.current) {
+    // Reject empty or concurrent requests.
+    if (
+      !text.trim() ||
+      active.current
+    ) {
       return;
     }
 
-    const controller =
-      new AbortController();
+    // Only the dedicated review form
+    // can request a write operation.
+    const action = review
+      ? "review"
+      : command(text);
 
+    // Reject unsupported commands.
+    if (!action) {
+      const ids =
+        text.toUpperCase().match(
+          /CASE-\d+/g
+        ) ?? [];
+
+      if (
+        ids.some((id) => id !== caseId)
+      ) {
+        return say(
+          "Select that case first.",
+          "CASE_MISMATCH"
+        );
+      }
+
+      return say(
+        "Try Show telemetry, Compare timeline, " +
+          "Summarize evidence or Draft appeal.",
+        "UNKNOWN_REQUEST"
+      );
+    }
+
+    const q = text.trim();
+    const controller = new AbortController();
     active.current = controller;
-
     const { signal } = controller;
 
-    // Display loading indicator.
-
+    // Loading indicator.
     setBusy(
       review
         ? "Waiting for approval…"
         : "Checking evidence…"
     );
 
-    // Append user message.
-
+    // Record accepted user command.
     setMessages((m) => [
       ...m,
-
-      {
-        from: "You",
-
-        text: q
-      }
+      { from: "You", text: q }
     ]);
 
     try {
       // ==================================
-      // 8.1. Manual appeal review
+      // 10.1. Explicit appeal review
       // ==================================
 
-      if (review && editor) {
+      if (action === "review") {
+        if (!editor) {
+          return;
+        }
+
+        // Validate editable appeal content.
+        const checked = appealInput.safeParse({
+          caseId,
+          title: editor.title,
+          reason: editor.reason
+        });
+
+        if (!checked.success) {
+          return say(
+            "Check text length, angle brackets " +
+              "and hidden characters.",
+            "INVALID_INPUT"
+          );
+        }
+
+        // Execute the existing consent-gated
+        // appeal tool.
         const result = await appeal.execute(
-          {
-            caseId,
-
-            ...editor
-          },
-
+          checked.data,
           {
             signal,
 
-            // Human-facing interaction adapter.
-            // The existing consent dialog still
-            // requires explicit user approval.
-
-            requestUserInteraction:
-              (ask) => ask()
+            // Human-interface adapter.
+            // The confirmation dialog still
+            // requires explicit approval.
+            requestUserInteraction: (ask) =>
+              ask()
           }
         );
 
@@ -310,27 +380,23 @@ export function ChatCopilot({
         }
 
         // Clear editor after successful save.
-
         setEditor(null);
 
         // Refresh saved drafts.
-
         setSaved(loadDrafts(caseId));
 
         return say(
           "Draft saved locally. " +
-          "Open Saved drafts to review it. " +
-          "Nothing was submitted."
+            "Open Saved drafts to review it. " +
+            "Nothing was submitted."
         );
       }
 
       // ==================================
-      // 8.2. Clear message input
+      // 10.2. Prepare read-only operation
       // ==================================
 
       setInput("");
-
-      // Yield to the browser before processing.
 
       await new Promise((resolve) =>
         setTimeout(resolve, 0)
@@ -340,64 +406,13 @@ export function ChatCopilot({
         return;
       }
 
-      // ==================================
-      // 8.3. Validate evidence context
-      // ==================================
-
-      const ids =
-        q.toUpperCase().match(
-          /CASE-\d+/g
-        ) ?? [];
-
-      if (
-        ids.some((id) => id !== caseId)
-      ) {
-        return say(
-          "Select the requested case " +
-          "in the dashboard first.",
-
-          "CASE_MISMATCH"
-        );
-      }
-
-      // ==================================
-      // 8.4. Identify requested operation
-      // ==================================
-
-      const draft =
-        /^(draft|prepare|write|create) (an? )?(community )?appeal[.!]?$/i
-          .test(q);
-
-      const both =
-        draft ||
-        /\b(summary|summarize|evidence)\b/i
-          .test(q);
-
-      const metrics =
-        both ||
-        /\b(fps|telemetry|recoil|desync|stability)\b/i
-          .test(q);
-
-      const timing =
-        both ||
-        /\b(timeline|frames?|timestamp|handcam|ban)\b/i
-          .test(q);
-
-      // Handle unsupported commands.
-
-      if (!metrics && !timing) {
-        return say(
-          "Try “Show telemetry”, " +
-          "“Compare timeline” or “Draft appeal”.",
-
-          "UNKNOWN_REQUEST"
-        );
-      }
-
+      const draft = action === "draft";
+      const metrics = action !== "timing";
+      const timing = action !== "metrics";
       const lines: string[] = [];
 
       // ==================================
-      // 8.5. Execute telemetry tool
+      // 10.3. Retrieve telemetry
       // ==================================
 
       if (metrics) {
@@ -411,16 +426,17 @@ export function ChatCopilot({
 
         const d = r.data;
 
+        // Build text using validated numbers.
         lines.push(
           `${d.averageFps} FPS · ` +
-          `${d.fpsStabilityPercent}% stability · ` +
-          `${d.verticalRecoilDegrees}° recoil · ` +
-          `${d.desyncMs} ms desync.`
+            `${d.fpsStabilityPercent}% stability · ` +
+            `${d.verticalRecoilDegrees}° recoil · ` +
+            `${d.desyncMs} ms desync.`
         );
       }
 
       // ==================================
-      // 8.6. Execute timeline tool
+      // 10.4. Retrieve timeline analysis
       // ==================================
 
       if (timing) {
@@ -431,35 +447,30 @@ export function ChatCopilot({
         if (r.ok) {
           const d = r.data;
 
+          // Build response from validated
+          // numeric data and fixed wording.
           lines.push(
             `Event minus ban: ` +
-            `${d.differenceMs} ms ` +
-            `(${d.frameDifference} frames ` +
-            `at ${d.recordingFps} FPS). ` +
-            `Positive means later.`
+              `${d.differenceMs} ms ` +
+              `(${d.frameDifference} frames ` +
+              `at ${d.recordingFps} FPS). ` +
+              `Positive means later.`
           );
         } else {
-          // Preserve successful telemetry when
-          // timeline comparison is unavailable.
-
           if (!draft && lines.length) {
             say(lines.join("\n"));
           }
 
-          // An appeal may still describe
-          // insufficient recording coverage.
+          // Select a predefined explanation.
+          // Never copy an external error message
+          // into generated appeal content.
+          const note = coverage.get(r.error.code);
 
-          if (
-            !draft ||
-            ![
-              "AFTER_END",
-              "BEFORE_START"
-            ].includes(r.error.code)
-          ) {
+          if (!draft || !note) {
             return error(r.error);
           }
 
-          lines.push(r.error.message);
+          lines.push(note);
         }
       }
 
@@ -468,23 +479,21 @@ export function ChatCopilot({
       }
 
       // ==================================
-      // 8.7. Prepare editable appeal
+      // 10.5. Prepare editable appeal
       // ==================================
 
       if (draft) {
-        // Protect existing unsaved content.
-
         if (editor) {
           return say(
             "Finish or discard your current " +
-            "draft first."
+              "draft first."
           );
         }
 
+        // Only update temporary React state.
+        // No persistence occurs here.
         setEditor({
-          title:
-            "Ban review for " + caseId,
-
+          title: "Ban review for " + caseId,
           reason:
             "Please review the following evidence.\n" +
             lines.join("\n")
@@ -492,24 +501,19 @@ export function ChatCopilot({
 
         return say(
           "Edit the draft below, " +
-          "then select Review draft."
+            "then select Review draft."
         );
       }
 
-      // ==================================
-      // 8.8. Display evidence response
-      // ==================================
-
+      // Display validated evidence.
       say(lines.join("\n"));
     } catch {
+      // Do not expose internal exceptions.
       say(
         "Could not complete this request.",
-
         "REQUEST_FAILED"
       );
     } finally {
-      // Release execution lock.
-
       active.current = null;
 
       if (!signal.aborted) {
@@ -519,14 +523,12 @@ export function ChatCopilot({
   }
 
   // ======================================
-  // 9. Chat interface
+  // 11. Safe React rendering
   // ======================================
 
   return (
     <aside className="copilot">
-
-      {/* Case context */}
-
+      {/* Selected evidence context */}
       <small>
         LOCAL COMMANDS · {caseId}
       </small>
@@ -536,7 +538,6 @@ export function ChatCopilot({
       </h2>
 
       {/* Conversation history */}
-
       <div
         className="history"
         role="log"
@@ -554,30 +555,24 @@ export function ChatCopilot({
             <strong>
               {m.from}
             </strong>
-
             {" "}
-
             {m.code && (
               <code>
                 {m.code}
               </code>
             )}
-
             <br />
-
             {m.text}
           </p>
         ))}
       </div>
 
       {/* Loading indicator */}
-
       <div role="status">
         {busy}
       </div>
 
-      {/* Suggested prompts */}
-
+      {/* Trusted suggested prompts */}
       <div className="prompts">
         {[
           "Show telemetry",
@@ -594,12 +589,10 @@ export function ChatCopilot({
         ))}
       </div>
 
-      {/* Message input */}
-
+      {/* Chat input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-
           void run(input);
         }}
       >
@@ -622,23 +615,22 @@ export function ChatCopilot({
         </button>
       </form>
 
-      {/* Editable appeal draft */}
-
+      {/* Editable appeal form */}
       {editor && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
 
-            void run(
-              "Review draft",
-
-              true
-            );
+            if (e.isTrusted) {
+              void run(
+                "Review draft",
+                true
+              );
+            }
           }}
         >
           <label>
             Title
-
             <input
               required
               maxLength={120}
@@ -646,7 +638,6 @@ export function ChatCopilot({
               onChange={(e) =>
                 setEditor({
                   ...editor,
-
                   title: e.target.value
                 })
               }
@@ -655,7 +646,6 @@ export function ChatCopilot({
 
           <label>
             Reason
-
             <textarea
               required
               rows={6}
@@ -664,7 +654,6 @@ export function ChatCopilot({
               onChange={(e) =>
                 setEditor({
                   ...editor,
-
                   reason: e.target.value
                 })
               }
@@ -691,8 +680,7 @@ export function ChatCopilot({
         </form>
       )}
 
-      {/* Saved appeal drafts */}
-
+      {/* Safe stored draft viewer */}
       <details
         onToggle={(e) => {
           if (e.currentTarget.open) {
@@ -729,7 +717,10 @@ export function ChatCopilot({
         {saved.drafts.map((d) => (
           <details key={d.draftId}>
             <summary>
-              {d.title}
+              Draft ·{" "}
+              <bdi>
+                {d.title}
+              </bdi>
             </summary>
 
             <time>
@@ -737,7 +728,9 @@ export function ChatCopilot({
             </time>
 
             <p>
-              {d.reason}
+              <bdi>
+                {d.reason}
+              </bdi>
             </p>
           </details>
         ))}
