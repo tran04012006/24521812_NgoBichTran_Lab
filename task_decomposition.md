@@ -1,62 +1,46 @@
-# Task 1 – Football Dashboard
+# Task 2 – Telemetry & Sentry RUM Tracking
 
 ## Objective
-Build a football dashboard using React 19 and Vite,
-with mock data and no external API.
+Integrate Sentry into the existing Football Dashboard
+to monitor application errors, performance and traffic.
 
-## 1. Project Setup
-- Initialize a Vite React 19 project.
-- Install dependencies.
-- Configure project scripts.
-- Create the source folder structure.
+## 1. Sentry Installation
+- Install @sentry/react.
+- Configure Sentry initialization.
+- Load instrumentation before React imports.
+- Configure environment variables.
 
-## 2. League Standings
-- Display 20 football clubs.
-- Show played, won, drawn, lost, goals for,
-  goals against, goal difference and points.
-- Sort by points, goal difference and goals scored.
-- Highlight the relegation zone (positions 18–20).
+## 2. Real User Monitoring
+- Enable browserTracingIntegration().
+- Monitor Largest Contentful Paint (LCP).
+- Monitor Interaction to Next Paint (INP).
+- Monitor Cumulative Layout Shift (CLS).
 
-## 3. Losing Streak
-- Store recent results: W, D, L, L, L, L.
-- Calculate the current consecutive losing streak (4).
-- Display recent form visually.
+## 3. Custom Telemetry
+- Track dashboard.page_view.
+- Track matchday.page_view.
+- Detect matchday traffic using ?matchday=true.
+- Add page_type attributes to metrics.
 
-## 4. Relegation Gap
-- Identify Man Dan FC.
-- Find the club in the last safe position (17th).
-- Calculate the points needed to overtake it.
-- Display the result on the dashboard.
+## 4. Privacy and Configuration
+- Set sendDefaultPii to false.
+- Configure production trace sampling to 0.2.
+- Configure development trace sampling to 1.0.
+- Keep the Sentry DSN in environment variables.
 
-## 5. Fan Reactions
-- Create mock fan comments with reaction counts.
-- Display usernames, comments and reactions.
-- Keep the implementation simple.
-
-## 6. Styling
-- Create a responsive dark football dashboard.
-- Use CSS for layout, cards and tables.
-- Support desktop and mobile screens.
-
-## 7. Quality Checks
-- Run the development server.
-- Verify all dashboard features.
+## 5. Quality Assurance
+- Verify Sentry initialization.
+- Verify custom telemetry.
 - Run npm run build.
-- Fix all errors.
-
-## 8. Git Workflow
-- Make more than 10 meaningful commits.
-- Use descriptive commit messages.
+- Check Sentry dashboard for incoming events.
 
 ## Technology
 - React 19
 - Vite
 - JavaScript
-- CSS
-- Mock data
+- @sentry/react
 
 ## Exclusions
-- No TypeScript.
-- No external football API.
-- No backend.
-- No unnecessary libraries.
+- No backend changes.
+- No unnecessary dependencies.
+- No personal user information collection.
