@@ -9,9 +9,52 @@
 - [x] Install dependencies, run the dev server and verify rendering.
 - [x] Check detection, fallback behavior and the production build.
 
+### Task 2 — TypeScript Data Models and Mock Evidence Dataset
+
+#### 2.1. TypeScript data models
+
+- [x] Define CaseId type.
+- [x] Define Telemetry interface.
+- [x] Define BanLog interface.
+- [x] Define Handcam interface.
+- [x] Define EvidenceCase interface.
+- [x] Define AppealInput interface.
+- [x] Define AppealDraft interface.
+
+#### 2.2. Mock evidence dataset
+
+- [x] Create mock evidence dataset.
+- [x] Add FPS stability metrics.
+- [x] Add vertical weapon recoil metrics.
+- [x] Add desynchronization metrics.
+- [x] Add official server ban timestamps.
+- [x] Add 60 FPS handcam recording metadata.
+- [x] Create three different testing scenarios.
+
+#### 2.3. Data access
+
+- [x] Export evidence dataset.
+- [x] Implement findEvidenceCase().
+- [x] Handle unknown case IDs.
+- [x] Apply TypeScript compile-time type checking.
+- [x] Protect mock data with readonly typing.
+
+#### 2.4. Verification
+
+- [x] Verify unique case IDs.
+- [x] Verify telemetry values.
+- [x] Verify recording frame boundaries.
+- [x] Verify timestamp consistency.
+- [x] Verify unknown case handling.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 2.5. Version control
+
+- [x] Commit data models and mock evidence dataset.
+
 ## Remaining tasks
 
-- [ ] 2. TypeScript models and mock evidence
 - [ ] 3. Evidence dashboard
 - [ ] 4. Shared evidence analysis services
 - [ ] 5. WebMCP registration and cleanup
