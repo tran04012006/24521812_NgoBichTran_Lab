@@ -35,7 +35,7 @@ server.registerTool(
             text: JSON.stringify(result, null, 2)
           }
         ],
-        structuredContent: result
+        structuredContent: { ...result }
       };
     } catch (error) {
       const message =
