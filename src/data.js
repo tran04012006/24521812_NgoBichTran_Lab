@@ -30,21 +30,25 @@ export const fanReactions = [
   {
     id: 1,
     username: "FootballFan99",
-    comment: "Four consecutive defeats. Something needs to change!"
+    comment: "Four consecutive defeats. Something needs to change!",
+    likes: 48
   },
   {
     id: 2,
     username: "RedSupporter",
-    comment: "We still have time to turn this season around."
+    comment: "We still have time to turn this season around.",
+    likes: 31
   },
   {
     id: 3,
     username: "TheTactician",
-    comment: "Our defense has been a serious problem recently."
+    comment: "Our defense has been a serious problem recently.",
+    likes: 22
   },
   {
     id: 4,
     username: "LoyalFan",
-    comment: "Supporting the club no matter what happens!"
+    comment: "Supporting the club no matter what happens!",
+    likes: 17
   }
 ];

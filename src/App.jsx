@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { teams, recentResults } from "./data";
+import { teams, recentResults, fanReactions } from "./data";
 import {
   SAFE_POSITIONS,
   calculatePoints,
@@ -18,6 +18,24 @@ function StatCard({ title, value, subtitle }) {
       <p className="stat-title">{title}</p>
       <h2>{value}</h2>
       <p className="stat-subtitle">{subtitle}</p>
+    </div>
+  );
+}
+
+function FanReactions({ reactions }) {
+  return (
+    <div className="reaction-list">
+      {reactions.map((reaction) => (
+        <div className="reaction-card" key={reaction.id}>
+          <div className="avatar">{reaction.username.charAt(0)}</div>
+
+          <div>
+            <h4>{reaction.username}</h4>
+            <p>{reaction.comment}</p>
+            <p className="reaction-likes">👍 {reaction.likes} reactions</p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -209,6 +227,13 @@ export default function App() {
               ? `Current losing streak: ${losingStreak} consecutive matches.`
               : "Man Dan FC has ended its losing streak!"}
           </div>
+        </div>
+
+        <div className="panel">
+          <p className="eyebrow">COMMUNITY</p>
+          <h2>Fan Reactions</h2>
+
+          <FanReactions reactions={fanReactions} />
         </div>
       </section>
 
