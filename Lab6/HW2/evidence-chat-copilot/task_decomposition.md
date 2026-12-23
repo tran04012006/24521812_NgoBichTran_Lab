@@ -118,9 +118,81 @@
 
 - [x] Commit evidence dashboard implementation.
 
+### Task 4 — Shared Evidence Analysis Services
+
+#### 4.1. Shared service architecture
+
+- [x] Create services directory.
+- [x] Create evidence service module.
+- [x] Separate business logic from React components.
+- [x] Define reusable service result type.
+- [x] Define structured error codes and messages.
+
+#### 4.2. Evidence retrieval
+
+- [x] Validate case ID format.
+- [x] Retrieve evidence using case ID.
+- [x] Handle unknown case IDs.
+- [x] Return structured success and failure results.
+
+#### 4.3. Telemetry analysis
+
+- [x] Implement queryEvidenceTelemetry().
+- [x] Retrieve average FPS.
+- [x] Retrieve FPS stability percentage.
+- [x] Retrieve vertical weapon recoil.
+- [x] Retrieve desynchronization metrics.
+- [x] Validate telemetry values.
+- [x] Prevent modification of original evidence.
+
+#### 4.4. Timeline analysis
+
+- [x] Define Timeline interface.
+- [x] Implement compareBanTimeline().
+- [x] Parse UTC timestamps.
+- [x] Calculate handcam event timestamp.
+- [x] Calculate signed timestamp difference.
+- [x] Calculate signed frame difference.
+- [x] Preserve fractional frame differences.
+
+#### 4.5. Recording coverage validation
+
+- [x] Validate recording FPS.
+- [x] Validate recording frame count.
+- [x] Validate event frame index.
+- [x] Detect invalid timestamps.
+- [x] Detect bans before recording starts.
+- [x] Detect bans after recording ends.
+- [x] Handle recording boundaries correctly.
+
+#### 4.6. Dashboard integration
+
+- [x] Retrieve telemetry through shared service.
+- [x] Retrieve timeline through shared service.
+- [x] Display timestamp difference.
+- [x] Display frame difference.
+- [x] Display handcam event timestamp.
+- [x] Display structured error messages.
+
+#### 4.7. Verification
+
+- [x] Test successful telemetry retrieval.
+- [x] Test exact timestamp match.
+- [x] Test positive timestamp difference.
+- [x] Test negative frame difference.
+- [x] Test insufficient recording coverage.
+- [x] Test invalid case ID.
+- [x] Test unknown case ID.
+- [x] Test invalid recording metadata.
+- [x] Test invalid timestamps.
+- [x] Verify production build.
+
+#### 4.8. Version control
+
+- [x] Commit shared evidence analysis services.
+
 ## Remaining tasks
 
-- [ ] 4. Shared evidence analysis services
 - [ ] 5. WebMCP registration and cleanup
 - [ ] 6. queryEvidenceTelemetry
 - [ ] 7. compareBanTimeline

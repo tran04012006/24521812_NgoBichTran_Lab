@@ -6,13 +6,26 @@ import {
   findEvidenceCase
 } from "./data/evidence";
 
+import {
+  queryEvidenceTelemetry,
+  compareBanTimeline
+} from "./services/evidence";
+
 import { detectWebMCP } from "./webmcp";
 
 import "./style.css";
 
+// ========================================
+// Format UTC timestamp
+// ========================================
+
 function utc(iso: string) {
-  return iso.slice(0, 19).replace("T", " ") + " UTC";
+  return iso.slice(0, -1).replace("T", " ") + " UTC";
 }
+
+// ========================================
+// Main application
+// ========================================
 
 function App() {
   const [id, setId] = useState<string>(
@@ -31,23 +44,38 @@ function App() {
     );
   }
 
+  // Retrieve shared service results.
+
+  const telemetry = queryEvidenceTelemetry(id);
+
+  const timeline = compareBanTimeline(id);
+
   const {
-    telemetry: t,
     banLog,
     handcam: h
   } = entry;
 
+  const t = telemetry.ok
+    ? telemetry.data
+    : null;
+
   const seconds = h.frameCount / h.fps;
 
-  const metrics = [
-    ["Average FPS", t.averageFps],
-    ["FPS stability", t.fpsStabilityPercent + "%"],
-    ["Vertical recoil", t.verticalRecoilDegrees + "°"],
-    ["Desync", t.desyncMs + " ms"]
-  ];
+  const metrics = t
+    ? [
+        ["Average FPS", t.averageFps],
+
+        ["FPS stability", t.fpsStabilityPercent + "%"],
+
+        ["Vertical recoil", t.verticalRecoilDegrees + "°"],
+
+        ["Desync", t.desyncMs + " ms"]
+      ]
+    : [];
 
   return (
     <main>
+
       {/* Dashboard header */}
 
       <header>
@@ -72,6 +100,14 @@ function App() {
           </select>
         </label>
       </header>
+
+      {/* Telemetry error */}
+
+      {!telemetry.ok && (
+        <p role="alert">
+          {telemetry.error.message}
+        </p>
+      )}
 
       {/* Telemetry cards */}
 
@@ -139,6 +175,30 @@ function App() {
             {" · "}
             {h.frameCount} total frames
           </section>
+
+          {/* Timeline analysis */}
+
+          <section aria-live="polite">
+            <small>TIMELINE / EVENT MINUS BAN</small>
+
+            {timeline.ok ? (
+              <>
+                <h2>
+                  {timeline.data.differenceMs} ms
+                  {" · "}
+                  {timeline.data.frameDifference} frames
+                </h2>
+
+                Event at{" "}
+
+                {utc(timeline.data.handcamTimestamp)}
+              </>
+            ) : (
+              <p>
+                {timeline.error.message}
+              </p>
+            )}
+          </section>
         </div>
 
         {/* Chat copilot */}
@@ -175,6 +235,10 @@ function App() {
     </main>
   );
 }
+
+// ========================================
+// React entry point
+// ========================================
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
