@@ -11,7 +11,7 @@ import {
   compareBanTimeline
 } from "./services/evidence";
 
-import { detectWebMCP } from "./webmcp";
+import { useWebMCP } from "./webmcp";
 
 import "./style.css";
 
@@ -28,13 +28,21 @@ function utc(iso: string) {
 // ========================================
 
 function App() {
+  // Selected evidence case.
+
   const [id, setId] = useState<string>(
     evidenceCases[0].caseId
   );
 
+  // Retrieve selected case.
+
   const entry = findEvidenceCase(id);
 
-  const api = detectWebMCP();
+  // WebMCP lifecycle management.
+
+  const status = useWebMCP();
+
+  // Handle unavailable case.
 
   if (!entry) {
     return (
@@ -65,9 +73,15 @@ function App() {
     ? [
         ["Average FPS", t.averageFps],
 
-        ["FPS stability", t.fpsStabilityPercent + "%"],
+        [
+          "FPS stability",
+          t.fpsStabilityPercent + "%"
+        ],
 
-        ["Vertical recoil", t.verticalRecoilDegrees + "°"],
+        [
+          "Vertical recoil",
+          t.verticalRecoilDegrees + "°"
+        ],
 
         ["Desync", t.desyncMs + " ms"]
       ]
@@ -75,7 +89,6 @@ function App() {
 
   return (
     <main>
-
       {/* Dashboard header */}
 
       <header>
@@ -225,12 +238,10 @@ function App() {
         </aside>
       </div>
 
-      {/* WebMCP availability */}
+      {/* WebMCP registration status */}
 
-      <footer>
-        {api
-          ? "WebMCP detected via " + api
-          : "WebMCP unavailable · Manual review"}
+      <footer role="status">
+        {status}
       </footer>
     </main>
   );

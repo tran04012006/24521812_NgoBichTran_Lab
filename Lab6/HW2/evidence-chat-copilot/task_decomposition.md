@@ -191,9 +191,82 @@
 
 - [x] Commit shared evidence analysis services.
 
+### Task 5 — WebMCP Compatibility Layer and Lifecycle Management
+
+#### 5.1. TypeScript interfaces
+
+- [x] Define JSON Schema type.
+- [x] Define ToolClient interface.
+- [x] Define WebMCP Tool interface.
+- [x] Define ToolManager descriptor type.
+- [x] Define WebMCP host interface.
+- [x] Support asynchronous tool execution.
+- [x] Support readOnlyHint annotations.
+- [x] Support optional user interaction requests.
+
+#### 5.2. Browser feature detection
+
+- [x] Detect window.toolManager.
+- [x] Detect document.modelContext.
+- [x] Detect navigator.modelContext.
+- [x] Verify registerTool availability.
+- [x] Handle inaccessible browser APIs.
+- [x] Handle unsupported browsers.
+
+#### 5.3. Compatibility layer
+
+- [x] Support modern ToolManager descriptors.
+- [x] Support earlier ModelContext descriptors.
+- [x] Support synchronous registration.
+- [x] Support asynchronous registration.
+- [x] Support AbortController cleanup.
+- [x] Support legacy unregisterTool cleanup.
+
+#### 5.4. React lifecycle management
+
+- [x] Create useWebMCP custom hook.
+- [x] Register tools inside useEffect.
+- [x] Maintain stable tool definitions.
+- [x] Track successfully registered tools.
+- [x] Clean up tools on unmount.
+- [x] Prevent registration after unmount.
+- [x] Handle React StrictMode.
+
+#### 5.5. Duplicate registration prevention
+
+- [x] Track tool names using Set.
+- [x] Skip duplicate tool names.
+- [x] Avoid registration on case switching.
+- [x] Prevent cleanup of failed registrations.
+- [x] Handle pending asynchronous registrations.
+
+#### 5.6. Error handling and fallback
+
+- [x] Handle registration failures.
+- [x] Handle cleanup failures.
+- [x] Preserve manual dashboard functionality.
+- [x] Display WebMCP availability.
+- [x] Display successful registration count.
+
+#### 5.7. Verification
+
+- [x] Test modern ToolManager.
+- [x] Test document.modelContext.
+- [x] Test navigator.modelContext.
+- [x] Test unsupported browser.
+- [x] Test duplicate tool definitions.
+- [x] Test component unmount.
+- [x] Test asynchronous registration cleanup.
+- [x] Test registration failure.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 5.8. Version control
+
+- [x] Commit WebMCP compatibility layer.
+
 ## Remaining tasks
 
-- [ ] 5. WebMCP registration and cleanup
 - [ ] 6. queryEvidenceTelemetry
 - [ ] 7. compareBanTimeline
 - [ ] 8. Zod and JSON Schema validation
