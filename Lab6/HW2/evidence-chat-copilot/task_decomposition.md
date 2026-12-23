@@ -411,9 +411,93 @@
 
 - [x] Commit compareBanTimeline implementation.
 
+### Task 8 — Shared Zod and JSON Schema Validation
+
+#### 8.1. Centralized validation architecture
+
+- [x] Create validation directory.
+- [x] Create shared schemas module.
+- [x] Create reusable validation utilities.
+- [x] Centralize JSON Schema generation.
+- [x] Remove duplicated validation logic.
+
+#### 8.2. Shared case ID validation
+
+- [x] Define reusable caseIdSchema.
+- [x] Enforce CASE-XXX format.
+- [x] Reject invalid case IDs.
+- [x] Reject missing case IDs.
+- [x] Reject additional properties.
+- [x] Infer shared TypeScript input type.
+
+#### 8.3. Telemetry schema
+
+- [x] Centralize telemetry output schema.
+- [x] Validate average FPS.
+- [x] Validate FPS stability range.
+- [x] Validate vertical recoil.
+- [x] Validate desynchronization.
+- [x] Define telemetry error codes.
+
+#### 8.4. Timeline schema
+
+- [x] Centralize timeline output schema.
+- [x] Validate UTC timestamps.
+- [x] Enforce millisecond precision.
+- [x] Support signed timestamp differences.
+- [x] Support fractional frame differences.
+- [x] Enforce 60 FPS.
+- [x] Define timeline error codes.
+
+#### 8.5. Appeal input validation
+
+- [x] Define strict appeal input schema.
+- [x] Validate case ID.
+- [x] Require appeal title.
+- [x] Require appeal reason.
+- [x] Reject empty strings.
+- [x] Reject whitespace-only strings.
+- [x] Enforce maximum title length.
+- [x] Enforce maximum reason length.
+- [x] Reject unauthorized properties.
+- [x] Generate appeal JSON input schema.
+
+#### 8.6. Structured validation errors
+
+- [x] Implement reusable validateInput().
+- [x] Return standardized INVALID_INPUT errors.
+- [x] Return field-level validation issues.
+- [x] Prevent invalid input from reaching services.
+- [x] Handle invalid service responses.
+- [x] Preserve existing business error codes.
+
+#### 8.7. WebMCP tool refactoring
+
+- [x] Implement shared readContract() helper.
+- [x] Refactor queryEvidenceTelemetryTool.
+- [x] Refactor compareBanTimelineTool.
+- [x] Preserve tool names.
+- [x] Preserve readOnlyHint annotations.
+- [x] Preserve existing registration mechanism.
+
+#### 8.8. Verification
+
+- [x] Test valid inputs.
+- [x] Test malformed inputs.
+- [x] Test unexpected properties.
+- [x] Test appeal length boundaries.
+- [x] Test whitespace-only inputs.
+- [x] Test invalid service output.
+- [x] Verify JSON Schema consistency.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 8.9. Version control
+
+- [x] Commit shared validation implementation.
+
 ## Remaining tasks
 
-- [ ] 8. Zod and JSON Schema validation
 - [ ] 9. Human consent dialog
 - [ ] 10. draftCommunityAppeal
 - [ ] 11. Chat copilot
