@@ -1,3 +1,5 @@
+import { useMemo, useState } from "react";
+
 import { teams } from "./data";
 import {
   SAFE_POSITIONS,
@@ -67,7 +69,27 @@ function StandingsTable({ standings }) {
 }
 
 export default function App() {
-  const standings = sortStandings(teams);
+  const [sortBy, setSortBy] = useState("points");
+
+  const standings = useMemo(() => {
+    if (sortBy === "goalDifference") {
+      return [...teams].sort(
+        (a, b) =>
+          calculateGoalDifference(b) - calculateGoalDifference(a) ||
+          calculatePoints(b) - calculatePoints(a) ||
+          b.gf - a.gf
+      );
+    }
+
+    if (sortBy === "goalsScored") {
+      return [...teams].sort(
+        (a, b) =>
+          b.gf - a.gf || calculatePoints(b) - calculatePoints(a)
+      );
+    }
+
+    return sortStandings(teams);
+  }, [sortBy]);
 
   return (
     <main className="dashboard">
@@ -89,6 +111,16 @@ export default function App() {
             <p className="eyebrow">LEAGUE OVERVIEW</p>
             <h2>League Standings</h2>
           </div>
+
+          <select
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value)}
+            aria-label="Sort league standings"
+          >
+            <option value="points">Sort by points</option>
+            <option value="goalDifference">Sort by goal difference</option>
+            <option value="goalsScored">Sort by goals scored</option>
+          </select>
         </div>
 
         <StandingsTable standings={standings} />
