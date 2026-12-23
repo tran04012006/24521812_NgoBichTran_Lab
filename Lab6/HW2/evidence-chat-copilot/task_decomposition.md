@@ -496,9 +496,94 @@
 
 - [x] Commit shared validation implementation.
 
+### Task 9 — Human-in-the-Loop Consent
+
+#### 9.1. Consent architecture
+
+- [x] Create consent directory.
+- [x] Implement reusable requestAppealConsent().
+- [x] Integrate client.requestUserInteraction().
+- [x] Reuse shared appeal validation.
+- [x] Verify evidence case existence.
+- [x] Define structured consent errors.
+
+#### 9.2. React confirmation dialog
+
+- [x] Create React appeal preview component.
+- [x] Implement native HTML dialog.
+- [x] Display selected case ID.
+- [x] Display appeal title.
+- [x] Display appeal reason.
+- [x] Explain the requested state change.
+- [x] Add explicit approval button.
+- [x] Add cancellation button.
+- [x] Support Escape-key cancellation.
+- [x] Implement responsive styling.
+- [x] Add accessible dialog labeling.
+
+#### 9.3. Consent execution
+
+- [x] Validate appeal arguments before interaction.
+- [x] Create immutable appeal snapshot.
+- [x] Request browser-mediated user interaction.
+- [x] Wait for explicit approval.
+- [x] Verify client confirmation result.
+- [x] Return approved appeal data.
+- [x] Reject approval without user interaction.
+
+#### 9.4. Fail-closed behavior
+
+- [x] Reject unavailable interaction APIs.
+- [x] Reject invalid appeal inputs.
+- [x] Reject unknown case IDs.
+- [x] Reject cancelled requests.
+- [x] Reject aborted operations.
+- [x] Reject interaction failures.
+- [x] Implement consent timeout.
+- [x] Prevent concurrent consent dialogs.
+- [x] Block programmatic approval clicks.
+
+#### 9.5. Lifecycle management
+
+- [x] Handle AbortSignal.
+- [x] Handle page navigation.
+- [x] Remove temporary dialog elements.
+- [x] Unmount React dialog root.
+- [x] Remove event listeners.
+- [x] Clear timeout resources.
+- [x] Release pending consent state.
+
+#### 9.6. Zero silent mutations
+
+- [x] Prevent automatic approval.
+- [x] Prevent agent-supplied confirmation flags.
+- [x] Prevent writes before consent.
+- [x] Preserve approved appeal content.
+- [x] Keep persistence outside consent module.
+
+#### 9.7. Verification
+
+- [x] Test explicit approval.
+- [x] Test cancellation.
+- [x] Test Escape-key cancellation.
+- [x] Test missing interaction API.
+- [x] Test rejected interaction.
+- [x] Test invalid input.
+- [x] Test unknown case ID.
+- [x] Test concurrent consent requests.
+- [x] Test programmatic approval.
+- [x] Test timeout.
+- [x] Test abort.
+- [x] Verify no LocalStorage mutation.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 9.8. Version control
+
+- [x] Commit human-in-the-loop consent mechanism.
+
 ## Remaining tasks
 
-- [ ] 9. Human consent dialog
 - [ ] 10. draftCommunityAppeal
 - [ ] 11. Chat copilot
 - [ ] 12. Prompt injection defense and input sanitization
