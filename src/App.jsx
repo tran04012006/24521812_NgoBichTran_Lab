@@ -1,12 +1,25 @@
 import { useMemo, useState } from "react";
 
-import { teams } from "./data";
+import { teams, recentResults } from "./data";
 import {
   SAFE_POSITIONS,
   calculatePoints,
   calculateGoalDifference,
+  calculateLosingStreak,
   sortStandings
 } from "./utils";
+
+function RecentForm({ results }) {
+  return (
+    <div className="form-list">
+      {results.map((result, index) => (
+        <span key={index} className={`form-badge ${result.toLowerCase()}`}>
+          {result}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function StandingsTable({ standings }) {
   return (
@@ -91,6 +104,8 @@ export default function App() {
     return sortStandings(teams);
   }, [sortBy]);
 
+  const losingStreak = calculateLosingStreak(recentResults);
+
   return (
     <main className="dashboard">
       <header className="header">
@@ -135,6 +150,21 @@ export default function App() {
             <span className="legend-color danger"></span>
             Relegation zone
           </span>
+        </div>
+      </section>
+
+      <section className="bottom-grid">
+        <div className="panel">
+          <p className="eyebrow">TEAM PERFORMANCE</p>
+          <h2>Man Dan FC – Recent Form</h2>
+
+          <RecentForm results={recentResults} />
+
+          <div className="streak-message">
+            {losingStreak > 0
+              ? `Current losing streak: ${losingStreak} consecutive matches.`
+              : "Man Dan FC has ended its losing streak!"}
+          </div>
         </div>
       </section>
 
