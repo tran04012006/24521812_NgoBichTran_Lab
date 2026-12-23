@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState
+} from "react";
 
 import {
   queryEvidenceTelemetryTool
@@ -7,6 +10,10 @@ import {
 import {
   compareBanTimelineTool
 } from "./tools/compareBanTimeline";
+
+import {
+  draftCommunityAppealTool
+} from "./tools/draftCommunityAppeal";
 
 // ========================================
 // 1. JSON Schema type
@@ -141,7 +148,7 @@ export function detectWebMCP() {
         };
       }
     } catch {
-      // Continue checking other browser APIs.
+      continue;
     }
   }
 
@@ -149,15 +156,21 @@ export function detectWebMCP() {
 }
 
 // ========================================
-// 8. Centralized tool registry
+// 8. Centralized WebMCP tool registry
 // ========================================
 
 export const tools: readonly Tool[] = [
+  // Read-only telemetry retrieval.
+
   queryEvidenceTelemetryTool,
 
-  compareBanTimelineTool
+  // Read-only timeline comparison.
 
-  // Task 10: draftCommunityAppealTool
+  compareBanTimelineTool,
+
+  // Mutating appeal draft creation.
+
+  draftCommunityAppealTool
 ];
 
 // ========================================
@@ -211,14 +224,16 @@ export function useWebMCP(
       } catch (error) {
         console.warn(
           "WebMCP cleanup failed",
+
           name,
+
           error
         );
       }
     }
 
     // ====================================
-    // Tool registration
+    // Automatic registration
     // ====================================
 
     async function register() {
@@ -226,11 +241,7 @@ export function useWebMCP(
 
       await Promise.resolve();
 
-      if (signal.aborted) {
-        return;
-      }
-
-      // Prevent duplicate tool definitions.
+      // Prevent duplicate registrations.
 
       const seen = new Set<string>();
 
@@ -245,7 +256,7 @@ export function useWebMCP(
           ...metadata
         } = tool;
 
-        // Skip duplicate names.
+        // Skip duplicated names.
 
         if (seen.has(name)) {
           continue;
@@ -254,12 +265,13 @@ export function useWebMCP(
         seen.add(name);
 
         try {
-          // Adapt descriptor to browser API.
+          // Adapt tool descriptor to browser API.
 
           const descriptor =
             source === "window.toolManager"
               ? {
                   name,
+
                   execute,
 
                   naturalLanguageProperties:
@@ -267,10 +279,11 @@ export function useWebMCP(
                 }
               : tool;
 
-          // Register the current tool.
+          // Register current tool.
 
           await host.registerTool(
             descriptor,
+
             {
               signal
             }
@@ -292,7 +305,9 @@ export function useWebMCP(
           if (!signal.aborted) {
             console.warn(
               "WebMCP registration failed",
+
               name,
+
               error
             );
           }
@@ -313,7 +328,7 @@ export function useWebMCP(
       }
     }
 
-    // Start automatic registration.
+    // Start automatic tool registration.
 
     void register();
 

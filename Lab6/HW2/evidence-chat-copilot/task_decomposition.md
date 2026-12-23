@@ -582,9 +582,100 @@
 
 - [x] Commit human-in-the-loop consent mechanism.
 
+### Task 10 — Implement draftCommunityAppeal WebMCP Tool
+
+#### 10.1. Appeal data schema
+
+- [x] Reuse shared appeal input schema.
+- [x] Define strict appeal draft schema.
+- [x] Validate unique UUID draft ID.
+- [x] Validate UTC creation timestamp.
+- [x] Enforce draft status.
+- [x] Define structured success response.
+- [x] Define structured error response.
+- [x] Generate JSON output schema.
+- [x] Infer TypeScript output type.
+
+#### 10.2. WebMCP tool implementation
+
+- [x] Define draftCommunityAppeal tool.
+- [x] Provide agent-readable description.
+- [x] Set readOnlyHint to false.
+- [x] Set untrustedContentHint to true.
+- [x] Implement asynchronous execution.
+- [x] Accept WebMCP ToolClient.
+- [x] Reuse strict input validation.
+
+#### 10.3. Human-in-the-loop integration
+
+- [x] Call requestAppealConsent().
+- [x] Require client.requestUserInteraction().
+- [x] Display appeal preview.
+- [x] Wait for explicit approval.
+- [x] Reject cancelled operations.
+- [x] Reject unavailable interaction APIs.
+- [x] Reject aborted operations.
+- [x] Preserve approved appeal content.
+
+#### 10.4. Draft creation
+
+- [x] Generate unique UUID.
+- [x] Generate UTC creation timestamp.
+- [x] Assign draft status.
+- [x] Construct draft from approved data.
+- [x] Validate complete draft before persistence.
+- [x] Prevent agent-controlled system properties.
+
+#### 10.5. LocalStorage persistence
+
+- [x] Define application storage prefix.
+- [x] Store each draft using its unique ID.
+- [x] Serialize approved draft using JSON.stringify().
+- [x] Check existing draft identifiers.
+- [x] Prevent accidental draft overwrites.
+- [x] Preserve existing drafts.
+- [x] Verify persistence after page reload.
+
+#### 10.6. Error handling
+
+- [x] Handle invalid input.
+- [x] Handle unknown evidence cases.
+- [x] Handle consent cancellation.
+- [x] Handle consent timeout.
+- [x] Handle unavailable UUID generation.
+- [x] Handle identifier conflicts.
+- [x] Handle invalid service output.
+- [x] Handle LocalStorage failures.
+- [x] Return structured execution errors.
+
+#### 10.7. Automatic registration
+
+- [x] Import draftCommunityAppealTool.
+- [x] Add tool to centralized registry.
+- [x] Register all three WebMCP tools.
+- [x] Verify 3/3 registration.
+- [x] Preserve lifecycle cleanup.
+
+#### 10.8. Verification
+
+- [x] Test successful draft creation.
+- [x] Test cancellation without persistence.
+- [x] Test invalid input without persistence.
+- [x] Test unavailable consent API.
+- [x] Test unique draft IDs.
+- [x] Test approved snapshot integrity.
+- [x] Test identifier collision.
+- [x] Test storage failure.
+- [x] Test persistence after reload.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 10.9. Version control
+
+- [x] Commit draftCommunityAppeal implementation.
+
 ## Remaining tasks
 
-- [ ] 10. draftCommunityAppeal
 - [ ] 11. Chat copilot
 - [ ] 12. Prompt injection defense and input sanitization
 - [ ] 13. Agent discovery and crawler policies
