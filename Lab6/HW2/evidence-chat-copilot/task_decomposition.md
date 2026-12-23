@@ -674,9 +674,110 @@
 
 - [x] Commit draftCommunityAppeal implementation.
 
+### Task 11 — Interactive Chat Copilot Interface
+
+#### 11.1. Chat interface
+
+- [x] Create ChatCopilot React component.
+- [x] Replace existing chat placeholder.
+- [x] Implement conversation history.
+- [x] Display user messages.
+- [x] Display copilot responses.
+- [x] Implement message input.
+- [x] Implement Send button.
+- [x] Support Enter-key submission.
+- [x] Implement automatic message scrolling.
+
+#### 11.2. Suggested prompts
+
+- [x] Add Show telemetry prompt.
+- [x] Add Compare timeline prompt.
+- [x] Add Draft appeal prompt.
+- [x] Support combined evidence summaries.
+- [x] Handle unsupported commands.
+
+#### 11.3. Evidence context
+
+- [x] Receive selected case ID from dashboard.
+- [x] Display active case ID.
+- [x] Reset conversation when switching cases.
+- [x] Prevent cross-case evidence confusion.
+- [x] Cancel pending operations on unmount.
+
+#### 11.4. Telemetry integration
+
+- [x] Execute queryEvidenceTelemetryTool.
+- [x] Display average FPS.
+- [x] Display FPS stability.
+- [x] Display vertical recoil.
+- [x] Display desynchronization.
+- [x] Handle telemetry errors.
+
+#### 11.5. Timeline integration
+
+- [x] Execute compareBanTimelineTool.
+- [x] Display timestamp difference.
+- [x] Display frame difference.
+- [x] Explain signed differences.
+- [x] Handle insufficient recording coverage.
+
+#### 11.6. Appeal drafting
+
+- [x] Generate evidence-based appeal text.
+- [x] Create editable appeal title.
+- [x] Create editable appeal reason.
+- [x] Implement Review draft button.
+- [x] Implement Discard button.
+- [x] Require explicit user confirmation.
+- [x] Execute draftCommunityAppealTool.
+- [x] Preserve edited content after cancellation.
+
+#### 11.7. Saved drafts
+
+- [x] Retrieve drafts from LocalStorage.
+- [x] Validate stored draft content.
+- [x] Filter drafts by selected case.
+- [x] Sort drafts by creation time.
+- [x] Display expandable draft details.
+- [x] Handle malformed stored drafts.
+- [x] Refresh saved draft list.
+
+#### 11.8. Interaction feedback
+
+- [x] Display loading indicators.
+- [x] Prevent concurrent operations.
+- [x] Display structured error codes.
+- [x] Display successful save confirmation.
+- [x] Implement accessible status messages.
+
+#### 11.9. Responsive layout
+
+- [x] Style chat message history.
+- [x] Style suggested prompt buttons.
+- [x] Style appeal editor.
+- [x] Style saved draft viewer.
+- [x] Support mobile layouts.
+- [x] Prevent horizontal overflow.
+
+#### 11.10. Verification
+
+- [x] Test telemetry requests.
+- [x] Test timeline requests.
+- [x] Test case switching.
+- [x] Test unsupported commands.
+- [x] Test appeal editing.
+- [x] Test approval and cancellation.
+- [x] Test persistence after reload.
+- [x] Test malformed stored drafts.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 11.11. Version control
+
+- [x] Commit interactive chat copilot.
+
 ## Remaining tasks
 
-- [ ] 11. Chat copilot
 - [ ] 12. Prompt injection defense and input sanitization
 - [ ] 13. Agent discovery and crawler policies
 - [ ] 14. Integration and acceptance tests

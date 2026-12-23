@@ -1,0 +1,166 @@
+/* ========================================
+   1. Chat container
+======================================== */
+
+.copilot {
+  min-width: 0;
+
+  gap: 0.85rem;
+
+  overflow-wrap: anywhere;
+
+  align-self: start;
+}
+
+/* ========================================
+   2. Chat typography
+======================================== */
+
+.copilot h2,
+.copilot p {
+  margin: 0;
+}
+
+.copilot p {
+  white-space: pre-wrap;
+
+  padding: 0.6rem 0;
+}
+
+.copilot strong {
+  color: #86ecd1;
+}
+
+.copilot code {
+  color: #ffd39a;
+}
+
+/* ========================================
+   3. Conversation history
+======================================== */
+
+.copilot .history {
+  max-height: 17rem;
+
+  overflow: auto;
+
+  background: #101a2c;
+
+  border-radius: 0.75rem;
+
+  padding: 0.75rem;
+}
+
+/* ========================================
+   4. Suggested prompts and forms
+======================================== */
+
+.copilot .prompts,
+.copilot form {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 0.5rem;
+}
+
+/* ========================================
+   5. Input fields
+======================================== */
+
+.copilot label {
+  width: 100%;
+}
+
+.copilot input {
+  min-width: 0;
+
+  flex: 1 1 10rem;
+}
+
+/* ========================================
+   6. Appeal reason editor
+======================================== */
+
+.copilot textarea {
+  display: block;
+
+  width: 100%;
+
+  resize: vertical;
+
+  background: #0c1321;
+
+  color: white;
+
+  font: inherit;
+
+  padding: 0.65rem;
+
+  border-radius: 0.5rem;
+}
+
+/* ========================================
+   7. Action buttons
+======================================== */
+
+.copilot button {
+  background: #6ae2c2;
+
+  color: #102239;
+
+  border: 1px solid #6582a4;
+
+  font: inherit;
+
+  padding: 0.5rem 0.7rem;
+
+  border-radius: 0.55rem;
+
+  cursor: pointer;
+}
+
+/* ========================================
+   8. Secondary buttons
+======================================== */
+
+.copilot .prompts button,
+.copilot button[type="button"] {
+  background: #192b44;
+
+  color: #edf4ff;
+}
+
+/* ========================================
+   9. Disabled buttons
+======================================== */
+
+.copilot button:disabled {
+  opacity: 0.6;
+
+  cursor: default;
+}
+
+/* ========================================
+   10. Saved drafts
+======================================== */
+
+.copilot summary {
+  cursor: pointer;
+
+  padding: 0.55rem 0;
+}
+
+.copilot details {
+  border-top: 1px solid #526382;
+}
+
+/* ========================================
+   11. Keyboard accessibility
+======================================== */
+
+.copilot :focus-visible {
+  outline: 3px solid #86ecd1;
+
+  outline-offset: 2px;
+}

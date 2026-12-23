@@ -1,4 +1,8 @@
-import { StrictMode, useState } from "react";
+import {
+  StrictMode,
+  useState
+} from "react";
+
 import { createRoot } from "react-dom/client";
 
 import {
@@ -15,34 +19,39 @@ import { useWebMCP } from "./webmcp";
 
 import "./style.css";
 
+import {
+  ChatCopilot
+} from "./ChatCopilot";
+
 // ========================================
-// Format UTC timestamp
+// 1. Format UTC timestamp
 // ========================================
 
 function utc(iso: string) {
-  return iso.slice(0, -1).replace("T", " ") + " UTC";
+  return (
+    iso.slice(0, -1).replace("T", " ") +
+    " UTC"
+  );
 }
 
 // ========================================
-// Main application
+// 2. Main application
 // ========================================
 
 function App() {
-  // Selected evidence case.
+  // Selected case.
 
   const [id, setId] = useState<string>(
     evidenceCases[0].caseId
   );
 
-  // Retrieve selected case.
-
-  const entry = findEvidenceCase(id);
-
-  // WebMCP lifecycle management.
+  // WebMCP lifecycle.
 
   const status = useWebMCP();
 
-  // Handle unavailable case.
+  // Retrieve selected evidence.
+
+  const entry = findEvidenceCase(id);
 
   if (!entry) {
     return (
@@ -54,9 +63,11 @@ function App() {
 
   // Retrieve shared service results.
 
-  const telemetry = queryEvidenceTelemetry(id);
+  const telemetry =
+    queryEvidenceTelemetry(id);
 
-  const timeline = compareBanTimeline(id);
+  const timeline =
+    compareBanTimeline(id);
 
   const {
     banLog,
@@ -67,11 +78,14 @@ function App() {
     ? telemetry.data
     : null;
 
-  const seconds = h.frameCount / h.fps;
+  // Telemetry card data.
 
   const metrics = t
     ? [
-        ["Average FPS", t.averageFps],
+        [
+          "Average FPS",
+          t.averageFps
+        ],
 
         [
           "FPS stability",
@@ -83,19 +97,27 @@ function App() {
           t.verticalRecoilDegrees + "°"
         ],
 
-        ["Desync", t.desyncMs + " ms"]
+        [
+          "Desync",
+          t.desyncMs + " ms"
+        ]
       ]
     : [];
 
   return (
     <main>
+
       {/* Dashboard header */}
 
       <header>
         <div>
-          <small>CASE REVIEW / MOCK DATA</small>
+          <small>
+            CASE REVIEW / MOCK DATA
+          </small>
 
-          <h1>Evidence dashboard</h1>
+          <h1>
+            Evidence dashboard
+          </h1>
         </div>
 
         <label>
@@ -103,7 +125,9 @@ function App() {
 
           <select
             value={id}
-            onChange={(e) => setId(e.target.value)}
+            onChange={(e) =>
+              setId(e.target.value)
+            }
           >
             {evidenceCases.map((c) => (
               <option key={c.caseId}>
@@ -145,13 +169,19 @@ function App() {
           {/* Server ban information */}
 
           <section>
-            <small>SERVER LOG</small>
+            <small>
+              SERVER LOG
+            </small>
 
-            <h2>{banLog.reason}</h2>
+            <h2>
+              {banLog.reason}
+            </h2>
 
             Ban recorded at{" "}
 
-            <time dateTime={banLog.timestampUtc}>
+            <time
+              dateTime={banLog.timestampUtc}
+            >
               {utc(banLog.timestampUtc)}
             </time>
           </section>
@@ -159,10 +189,13 @@ function App() {
           {/* Handcam evidence */}
 
           <section>
-            <small>HANDCAM / METADATA ONLY</small>
+            <small>
+              HANDCAM / METADATA ONLY
+            </small>
 
             <h2>
-              {seconds} seconds at {h.fps} FPS
+              {h.frameCount / h.fps} seconds
+              at {h.fps} FPS
             </h2>
 
             Starts at{" "}
@@ -178,8 +211,9 @@ function App() {
               <i
                 style={{
                   left:
-                    (100 * h.eventFrame / h.frameCount)
-                    + "%"
+                    (100 * h.eventFrame /
+                      h.frameCount) +
+                    "%"
                 }}
               />
             </div>
@@ -192,19 +226,24 @@ function App() {
           {/* Timeline analysis */}
 
           <section aria-live="polite">
-            <small>TIMELINE / EVENT MINUS BAN</small>
+            <small>
+              TIMELINE / EVENT MINUS BAN
+            </small>
 
             {timeline.ok ? (
               <>
                 <h2>
                   {timeline.data.differenceMs} ms
                   {" · "}
-                  {timeline.data.frameDifference} frames
+                  {timeline.data.frameDifference}
+                  {" "}frames
                 </h2>
 
                 Event at{" "}
 
-                {utc(timeline.data.handcamTimestamp)}
+                {utc(
+                  timeline.data.handcamTimestamp
+                )}
               </>
             ) : (
               <p>
@@ -214,28 +253,12 @@ function App() {
           </section>
         </div>
 
-        {/* Chat copilot */}
+        {/* Interactive chat copilot */}
 
-        <aside>
-          <small>PREVIEW</small>
-
-          <h2>Chat copilot</h2>
-
-          <p role="status">
-            Reviewing {id}
-          </p>
-
-          <p>
-            Chat is unavailable in this preview.
-            You can still review the evidence.
-          </p>
-
-          <input
-            disabled
-            aria-label="Message"
-            placeholder="Ask about this case"
-          />
-        </aside>
+        <ChatCopilot
+          key={id}
+          caseId={id}
+        />
       </div>
 
       {/* WebMCP registration status */}
@@ -248,10 +271,12 @@ function App() {
 }
 
 // ========================================
-// React entry point
+// 3. React entry point
 // ========================================
 
-createRoot(document.getElementById("root")!).render(
+createRoot(
+  document.getElementById("root")!
+).render(
   <StrictMode>
     <App />
   </StrictMode>
