@@ -53,9 +53,73 @@
 
 - [x] Commit data models and mock evidence dataset.
 
+### Task 3 — Evidence Dashboard and Responsive Layout
+
+#### 3.1. Case selection
+
+- [x] Import the mock evidence dataset.
+- [x] Implement selected case state using useState.
+- [x] Display available case IDs.
+- [x] Dynamically update evidence when switching cases.
+- [x] Handle unavailable evidence cases.
+
+#### 3.2. Telemetry dashboard
+
+- [x] Display average FPS.
+- [x] Display FPS stability percentage.
+- [x] Display vertical weapon recoil.
+- [x] Display client-server desynchronization.
+- [x] Render telemetry cards dynamically.
+- [x] Display correct measurement units.
+
+#### 3.3. Server ban information
+
+- [x] Display server ban reason.
+- [x] Display official server ban timestamp.
+- [x] Format timestamps consistently using UTC.
+
+#### 3.4. Handcam evidence
+
+- [x] Display handcam recording start time.
+- [x] Display recording FPS.
+- [x] Calculate recording duration.
+- [x] Display total frame count.
+- [x] Display event frame index.
+- [x] Implement visual event frame indicator.
+
+#### 3.5. Chat copilot panel
+
+- [x] Create chat copilot container.
+- [x] Display current case context.
+- [x] Create message input placeholder.
+- [x] Disable messaging until chat integration.
+
+#### 3.6. Responsive layout
+
+- [x] Implement CSS Grid layout.
+- [x] Implement desktop layout.
+- [x] Implement mobile layout.
+- [x] Add keyboard focus indicators.
+- [x] Prevent horizontal overflow.
+- [x] Maintain readable typography and contrast.
+
+#### 3.7. Verification
+
+- [x] Verify CASE-001.
+- [x] Verify CASE-002.
+- [x] Verify CASE-003.
+- [x] Verify case switching.
+- [x] Verify mobile responsiveness.
+- [x] Verify WebMCP fallback.
+- [x] Verify TypeScript compilation.
+- [x] Verify production build.
+
+#### 3.8. Version control
+
+- [x] Commit evidence dashboard implementation.
+
 ## Remaining tasks
 
-- [ ] 3. Evidence dashboard
 - [ ] 4. Shared evidence analysis services
 - [ ] 5. WebMCP registration and cleanup
 - [ ] 6. queryEvidenceTelemetry
