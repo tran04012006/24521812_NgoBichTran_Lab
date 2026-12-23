@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "interface": "WebMCP",
+  "dashboard": "/",
+  "dataSource": "mock",
+  "caseIdPattern": "^CASE-[0-9]{3}$",
+  "result": {
+    "success": ["ok", "data"],
+    "failure": ["ok", "error.code", "error.message"]
+  },
+  "tools": [
+    {
+      "name": "queryEvidenceTelemetry",
+      "description": "Read gameplay telemetry for one case.",
+      "annotations": { "readOnlyHint": true, "untrustedContentHint": true },
+      "required": ["caseId"],
+      "additionalProperties": false,
+      "exampleInput": { "caseId": "CASE-001" },
+      "dataFields": ["caseId", "averageFps", "fpsStabilityPercent", "verticalRecoilDegrees", "desyncMs"]
+    },
+    {
+      "name": "compareBanTimeline",
+      "description": "Compare a 60 FPS event with the server ban. Positive offsets mean the event occurred later.",
+      "annotations": { "readOnlyHint": true, "untrustedContentHint": true },
+      "required": ["caseId"],
+      "additionalProperties": false,
+      "exampleInput": { "caseId": "CASE-002" },
+      "dataFields": ["caseId", "serverBanTimestamp", "handcamTimestamp", "differenceMs", "frameDifference", "recordingFps"],
+      "coverageErrors": ["BEFORE_START", "AFTER_END"]
+    },
+    {
+      "name": "draftCommunityAppeal",
+      "description": "Save an approved appeal draft in this browser.",
+      "annotations": { "readOnlyHint": false, "untrustedContentHint": true },
+      "required": ["caseId", "title", "reason"],
+      "additionalProperties": false,
+      "maxLength": { "title": 120, "reason": 2000 },
+      "exampleInput": {
+        "caseId": "CASE-001",
+        "title": "Request for review",
+        "reason": "Please review the handcam timing and telemetry."
+      },
+      "dataFields": ["caseId", "title", "reason", "draftId", "createdAtUtc", "status"],
+      "requiresUserInteraction": true,
+      "storage": "localStorage",
+      "submitsToServer": false
+    }
+  ]
+}

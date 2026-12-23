@@ -853,8 +853,71 @@
 
 - [x] Commit prompt injection defense and input sanitization.
 
+### Task 13 — Agent Discovery and Policy Directives
+
+#### 13.1. Public directory setup
+
+- [x] Create public directory.
+- [x] Verify Vite static asset configuration.
+- [x] Preserve public file names during production build.
+- [x] Ensure public files are accessible from root URLs.
+
+#### 13.2. AI agent discovery
+
+- [x] Create public/llms.txt.
+- [x] Define application name.
+- [x] Describe application purpose.
+- [x] Document available WebMCP tools.
+- [x] Document read-only operations.
+- [x] Document state-changing operations.
+- [x] Document human consent requirements.
+- [x] Document untrusted content boundaries.
+- [x] Reference machine-readable tool directory.
+- [x] Reference crawler policy.
+
+#### 13.3. Crawler policy
+
+- [x] Create public/robots.txt.
+- [x] Define default crawler policy.
+- [x] Apply default-deny permissions.
+- [x] Allow public dashboard root.
+- [x] Allow required production assets.
+- [x] Allow agent discovery resources.
+- [x] Restrict unspecified application paths.
+- [x] Restrict source and internal paths.
+
+#### 13.4. Machine-readable tool documentation
+
+- [x] Create public/webmcp-tools.json.
+- [x] Document queryEvidenceTelemetry.
+- [x] Document compareBanTimeline.
+- [x] Document draftCommunityAppeal.
+- [x] Document required input properties.
+- [x] Document readOnlyHint annotations.
+- [x] Document untrustedContentHint annotations.
+- [x] Document output properties.
+- [x] Provide example inputs.
+- [x] Document consent and persistence requirements.
+
+#### 13.5. Production verification
+
+- [x] Create automated discovery verification script.
+- [x] Verify llms.txt exists in dist.
+- [x] Verify robots.txt exists in dist.
+- [x] Verify webmcp-tools.json exists in dist.
+- [x] Verify production files match source files.
+- [x] Verify HTTP 200 responses.
+- [x] Verify response content types.
+- [x] Verify all three tool names.
+- [x] Verify tool annotations.
+- [x] Verify discovery links.
+- [x] Verify production build.
+
+#### 13.6. Version control
+
+- [x] Commit agent discovery and crawler policies.
+
 ## Remaining tasks
 
-- [ ] 13. Agent discovery and crawler policies
 - [ ] 14. Integration and acceptance tests
 - [ ] 15. Deployment, README and two-column code contract
