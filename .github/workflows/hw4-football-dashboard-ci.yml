@@ -1,10 +1,16 @@
-name: Football Dashboard CI
+name: Football Dashboard CI (Lab6/HW4)
 
 on:
   push:
     branches: [main]
+    paths: ["Lab6/HW4/**", ".github/workflows/hw4-football-dashboard-ci.yml"]
   pull_request:
     branches: [main]
+    paths: ["Lab6/HW4/**", ".github/workflows/hw4-football-dashboard-ci.yml"]
+
+defaults:
+  run:
+    working-directory: Lab6/HW4
 
 jobs:
   quality-checks:
@@ -19,6 +25,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: Lab6/HW4/package-lock.json
 
       - name: Install dependencies
         run: npm ci
