@@ -4,6 +4,10 @@ import {
   queryEvidenceTelemetryTool
 } from "./tools/queryEvidenceTelemetry";
 
+import {
+  compareBanTimelineTool
+} from "./tools/compareBanTimeline";
+
 // ========================================
 // 1. JSON Schema type
 // ========================================
@@ -149,9 +153,10 @@ export function detectWebMCP() {
 // ========================================
 
 export const tools: readonly Tool[] = [
-  queryEvidenceTelemetryTool
+  queryEvidenceTelemetryTool,
 
-  // Task 7: compareBanTimelineTool
+  compareBanTimelineTool
+
   // Task 10: draftCommunityAppealTool
 ];
 
@@ -249,7 +254,7 @@ export function useWebMCP(
         seen.add(name);
 
         try {
-          // Adapt tool descriptor to browser API.
+          // Adapt descriptor to browser API.
 
           const descriptor =
             source === "window.toolManager"
@@ -262,7 +267,7 @@ export function useWebMCP(
                 }
               : tool;
 
-          // Register the tool.
+          // Register the current tool.
 
           await host.registerTool(
             descriptor,

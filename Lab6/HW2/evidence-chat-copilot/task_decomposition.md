@@ -331,9 +331,88 @@
 
 - [x] Commit queryEvidenceTelemetry implementation.
 
+### Task 7 — Implement compareBanTimeline WebMCP Tool
+
+#### 7.1. Input schema
+
+- [x] Define case ID validation rules.
+- [x] Create strict Zod input schema.
+- [x] Require caseId property.
+- [x] Reject unexpected properties.
+- [x] Generate JSON input schema.
+- [x] Infer TypeScript input type.
+
+#### 7.2. Output schema
+
+- [x] Define timeline response schema.
+- [x] Validate server ban timestamp.
+- [x] Validate handcam event timestamp.
+- [x] Validate signed timestamp difference.
+- [x] Validate signed frame difference.
+- [x] Enforce 60 FPS recording.
+- [x] Define structured error schema.
+- [x] Generate JSON output schema.
+- [x] Infer TypeScript output type.
+
+#### 7.3. WebMCP tool implementation
+
+- [x] Define compareBanTimeline tool.
+- [x] Provide descriptive tool metadata.
+- [x] Set readOnlyHint to true.
+- [x] Implement asynchronous execute function.
+- [x] Validate incoming arguments.
+- [x] Call shared timeline analysis service.
+- [x] Validate service response.
+- [x] Return structured results.
+- [x] Prevent state mutations.
+
+#### 7.4. Timeline analysis integration
+
+- [x] Retrieve official server ban timestamp.
+- [x] Retrieve handcam recording metadata.
+- [x] Calculate handcam event timestamp.
+- [x] Calculate signed timestamp difference.
+- [x] Calculate signed frame difference.
+- [x] Preserve fractional frame differences.
+- [x] Validate recording coverage.
+
+#### 7.5. Error handling
+
+- [x] Handle invalid arguments.
+- [x] Handle unknown case IDs.
+- [x] Handle invalid timestamps.
+- [x] Handle invalid recording metadata.
+- [x] Handle bans before recording.
+- [x] Handle bans after recording.
+- [x] Handle invalid output structure.
+
+#### 7.6. Automatic registration
+
+- [x] Import compareBanTimelineTool.
+- [x] Add tool to centralized registry.
+- [x] Register through useWebMCP.
+- [x] Verify 2/2 tool registration.
+- [x] Prevent duplicate registration.
+
+#### 7.7. Verification
+
+- [x] Test positive timestamp difference.
+- [x] Test exact timestamp match.
+- [x] Test negative frame difference.
+- [x] Test insufficient recording coverage.
+- [x] Test recording boundaries.
+- [x] Test invalid input.
+- [x] Verify JSON Schema consistency.
+- [x] Verify read-only behavior.
+- [x] Verify browser fallback.
+- [x] Verify production build.
+
+#### 7.8. Version control
+
+- [x] Commit compareBanTimeline implementation.
+
 ## Remaining tasks
 
-- [ ] 7. compareBanTimeline
 - [ ] 8. Zod and JSON Schema validation
 - [ ] 9. Human consent dialog
 - [ ] 10. draftCommunityAppeal
