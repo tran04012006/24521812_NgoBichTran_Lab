@@ -6,8 +6,21 @@ import {
   calculatePoints,
   calculateGoalDifference,
   calculateLosingStreak,
+  calculateRelegationGap,
   sortStandings
 } from "./utils";
+
+const MAN_DAN = "Man Dan FC";
+
+function StatCard({ title, value, subtitle }) {
+  return (
+    <div className="stat-card">
+      <p className="stat-title">{title}</p>
+      <h2>{value}</h2>
+      <p className="stat-subtitle">{subtitle}</p>
+    </div>
+  );
+}
 
 function RecentForm({ results }) {
   return (
@@ -106,6 +119,11 @@ export default function App() {
 
   const losingStreak = calculateLosingStreak(recentResults);
 
+  const manDan = teams.find((team) => team.name === MAN_DAN);
+  const currentPosition =
+    sortStandings(teams).findIndex((team) => team.name === MAN_DAN) + 1;
+  const relegationGap = calculateRelegationGap(teams, MAN_DAN);
+
   return (
     <main className="dashboard">
       <header className="header">
@@ -119,6 +137,32 @@ export default function App() {
 
         <div className="season-badge">2025 / 2026</div>
       </header>
+
+      <section className="stats-grid">
+        <StatCard
+          title="Current Position"
+          value={`${currentPosition}th`}
+          subtitle={MAN_DAN}
+        />
+
+        <StatCard
+          title="Total Points"
+          value={calculatePoints(manDan)}
+          subtitle="After 18 matches"
+        />
+
+        <StatCard
+          title="Losing Streak"
+          value={`${losingStreak} matches`}
+          subtitle="Consecutive defeats"
+        />
+
+        <StatCard
+          title="Relegation Gap"
+          value={`${relegationGap} pts`}
+          subtitle="To move above 17th place"
+        />
+      </section>
 
       <section className="panel">
         <div className="section-heading">
