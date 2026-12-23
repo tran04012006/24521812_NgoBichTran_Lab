@@ -265,9 +265,74 @@
 
 - [x] Commit WebMCP compatibility layer.
 
+### Task 6 — Implement queryEvidenceTelemetry WebMCP Tool
+
+#### 6.1. Dependency setup
+
+- [x] Install Zod 4.
+- [x] Verify TypeScript compatibility.
+- [x] Create tools directory.
+
+#### 6.2. Input schema
+
+- [x] Define case ID validation rules.
+- [x] Define strict Zod input schema.
+- [x] Require caseId property.
+- [x] Reject additional properties.
+- [x] Generate JSON input schema.
+- [x] Infer TypeScript input type.
+
+#### 6.3. Output schema
+
+- [x] Define telemetry output schema.
+- [x] Validate average FPS.
+- [x] Validate FPS stability percentage.
+- [x] Validate vertical recoil.
+- [x] Validate desynchronization.
+- [x] Define structured error schema.
+- [x] Generate JSON output schema.
+- [x] Infer TypeScript output type.
+
+#### 6.4. WebMCP tool implementation
+
+- [x] Define queryEvidenceTelemetry tool.
+- [x] Provide descriptive tool metadata.
+- [x] Set readOnlyHint to true.
+- [x] Implement asynchronous execute function.
+- [x] Validate incoming arguments.
+- [x] Call shared telemetry service.
+- [x] Validate service response.
+- [x] Return structured execution results.
+- [x] Prevent state mutations.
+
+#### 6.5. Automatic registration
+
+- [x] Import queryEvidenceTelemetryTool.
+- [x] Add tool to centralized registry.
+- [x] Register through useWebMCP.
+- [x] Verify registration status.
+- [x] Prevent duplicate registration.
+
+#### 6.6. Verification
+
+- [x] Test CASE-001.
+- [x] Test CASE-002.
+- [x] Test CASE-003.
+- [x] Test unknown case ID.
+- [x] Test missing case ID.
+- [x] Test invalid input types.
+- [x] Test unexpected properties.
+- [x] Verify JSON Schema consistency.
+- [x] Verify read-only behavior.
+- [x] Verify browser fallback.
+- [x] Verify production build.
+
+#### 6.7. Version control
+
+- [x] Commit queryEvidenceTelemetry implementation.
+
 ## Remaining tasks
 
-- [ ] 6. queryEvidenceTelemetry
 - [ ] 7. compareBanTimeline
 - [ ] 8. Zod and JSON Schema validation
 - [ ] 9. Human consent dialog

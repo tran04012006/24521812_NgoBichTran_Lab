@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 
+import {
+  queryEvidenceTelemetryTool
+} from "./tools/queryEvidenceTelemetry";
+
 // ========================================
 // 1. JSON Schema type
 // ========================================
@@ -133,8 +137,7 @@ export function detectWebMCP() {
         };
       }
     } catch {
-      // A blocked browser API should not
-      // prevent checking the next candidate.
+      // Continue checking other browser APIs.
     }
   }
 
@@ -146,9 +149,10 @@ export function detectWebMCP() {
 // ========================================
 
 export const tools: readonly Tool[] = [
-  // Task 6: queryEvidenceTelemetry
-  // Task 7: compareBanTimeline
-  // Task 10: draftCommunityAppeal
+  queryEvidenceTelemetryTool
+
+  // Task 7: compareBanTimelineTool
+  // Task 10: draftCommunityAppealTool
 ];
 
 // ========================================
@@ -213,8 +217,7 @@ export function useWebMCP(
     // ====================================
 
     async function register() {
-      // Allow immediate StrictMode cleanup
-      // before attempting registration.
+      // Handle immediate StrictMode cleanup.
 
       await Promise.resolve();
 
@@ -227,8 +230,6 @@ export function useWebMCP(
       const seen = new Set<string>();
 
       for (const tool of list) {
-        // Stop if the component was unmounted.
-
         if (signal.aborted) {
           return;
         }
@@ -248,7 +249,7 @@ export function useWebMCP(
         seen.add(name);
 
         try {
-          // Adapt descriptor to the available API.
+          // Adapt tool descriptor to browser API.
 
           const descriptor =
             source === "window.toolManager"
@@ -270,7 +271,7 @@ export function useWebMCP(
             }
           );
 
-          // Handle unmount during
+          // Handle component unmount during
           // asynchronous registration.
 
           if (signal.aborted) {
@@ -307,20 +308,16 @@ export function useWebMCP(
       }
     }
 
-    // Start registration.
+    // Start automatic registration.
 
     void register();
 
     // ====================================
-    // Cleanup on unmount
+    // Cleanup on component unmount
     // ====================================
 
     return () => {
-      // Modern cleanup.
-
       controller.abort();
-
-      // Legacy cleanup.
 
       owned.forEach(remove);
     };
