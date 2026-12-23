@@ -1,0 +1,115 @@
+import { teams } from "./data";
+import {
+  SAFE_POSITIONS,
+  calculatePoints,
+  calculateGoalDifference,
+  sortStandings
+} from "./utils";
+
+function StandingsTable({ standings }) {
+  return (
+    <div className="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Club</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>GD</th>
+            <th>Pts</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {standings.map((team, index) => {
+            const points = calculatePoints(team);
+            const goalDifference = calculateGoalDifference(team);
+            const isRelegationZone = index >= SAFE_POSITIONS;
+
+            return (
+              <tr
+                key={team.id}
+                className={`${isRelegationZone ? "relegation-row" : ""} ${
+                  team.name === "Man Dan FC" ? "highlight-row" : ""
+                }`}
+              >
+                <td>{index + 1}</td>
+
+                <td className="club-name">
+                  {team.name}
+                  {team.name === "Man Dan FC" && (
+                    <span className="team-label">YOUR TEAM</span>
+                  )}
+                </td>
+
+                <td>{team.played}</td>
+                <td>{team.won}</td>
+                <td>{team.drawn}</td>
+                <td>{team.lost}</td>
+                <td>{team.gf}</td>
+                <td>{team.ga}</td>
+                <td>
+                  {goalDifference > 0 ? `+${goalDifference}` : goalDifference}
+                </td>
+                <td className="points">{points}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function App() {
+  const standings = sortStandings(teams);
+
+  return (
+    <main className="dashboard">
+      <header className="header">
+        <div>
+          <p className="eyebrow">FOOTBALL ANALYTICS</p>
+          <h1>Football Dashboard</h1>
+          <p className="header-description">
+            League performance, team statistics and fan reactions.
+          </p>
+        </div>
+
+        <div className="season-badge">2025 / 2026</div>
+      </header>
+
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">LEAGUE OVERVIEW</p>
+            <h2>League Standings</h2>
+          </div>
+        </div>
+
+        <StandingsTable standings={standings} />
+
+        <div className="legend">
+          <span className="legend-item">
+            <span className="legend-color safe"></span>
+            Safe position
+          </span>
+
+          <span className="legend-item">
+            <span className="legend-color danger"></span>
+            Relegation zone
+          </span>
+        </div>
+      </section>
+
+      <footer>
+        Football Dashboard · Built with React 19 and Vite
+        <p>All football statistics are illustrative mock data.</p>
+      </footer>
+    </main>
+  );
+}
