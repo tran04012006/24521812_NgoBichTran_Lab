@@ -1,47 +1,46 @@
-# Task 1: Environment Secret Scanner
+# Task 2: Playwright Accessibility Audit
 
 ## Objective
-Implement an MCP tool named `scan_env_secrets` that
-detects potentially leaked credentials in project files.
+Implement an MCP tool named audit_wcag_route that
+uses Playwright to inspect a webpage's accessibility tree.
 
 ## Steps
 
-### 1. Initialize the MCP server
-- Set up Node.js and TypeScript.
-- Install the MCP SDK and Zod.
-- Create an MCP server using stdio transport.
+### 1. Install Playwright
+- Add Playwright dependency.
+- Install Chromium browser.
 
-### 2. Implement the secret scanner
-- Scan .env files.
-- Scan configuration directories.
-- Scan source code directories.
-- Use static regular expressions.
-- Detect common API keys, passwords and tokens.
-- Ignore dependencies and generated files.
+### 2. Implement browser auditing
+- Launch Chromium in headless mode.
+- Navigate to the supplied URL.
+- Capture the accessibility tree using ariaSnapshot().
+- Close the browser after auditing.
 
-### 3. Protect sensitive information
-- Never modify scanned files.
-- Never return actual secret values.
-- Redact detected credentials.
-- Return file paths, line numbers and rule names.
+### 3. Implement accessibility analysis
+- Parse accessibility tree snapshots.
+- Detect unnamed buttons.
+- Detect unnamed links.
+- Detect unnamed form controls.
+- Detect images without alternative text.
+- Detect skipped heading levels.
 
-### 4. Register the MCP tool
-- Register scan_env_secrets.
+### 4. Register MCP tool
+- Register audit_wcag_route.
+- Accept a URL as input.
 - Set readOnlyHint to true.
 - Set destructiveHint to false.
 - Allow autonomous execution.
 
-### 5. Verify the implementation
-- Build the TypeScript project.
-- Test with mock credential files.
-- Verify that normal files do not trigger findings.
-- Verify that source files remain unchanged.
+### 5. Verify
+- Run the MCP server.
+- Test with a normal webpage.
+- Test with a webpage containing accessibility problems.
+- Confirm the browser closes after execution.
 
 ## Acceptance Criteria
-- MCP server starts successfully.
-- scan_env_secrets is registered.
-- Environment files are scanned.
-- Configuration and source directories are scanned.
-- Credentials are detected using regex.
-- Secret values are redacted.
-- No files are modified.
+- Playwright launches Chromium.
+- Website navigation works.
+- Accessibility snapshot is captured.
+- Accessibility violations are returned.
+- Results include violation count and snapshot.
+- No website or project files are modified.
